@@ -1,0 +1,7 @@
+## sample.lua
+
+function greet(name)
+
+function Sample:read(value)
+
+function Sample.build(value)

@@ -1,0 +1,6 @@
+# Run from the project directory: tskel --config examples/output_formats/json.yaml
+paths:
+  - examples/styles/repo.py
+format: json
+json_level: 5
+file: false

@@ -1,0 +1,22 @@
+## syntax.go
+
+struct Base:
+
+
+interface Reader:
+  [public] PublicRead(value int): int
+
+
+interface ExtendedReader(Reader):
+
+
+struct Sample:
+
+
+Sample.PublicRead(value int): int
+
+Sample.private_read()
+
+PublicStatic(value int): int
+
+private_static(value int): int

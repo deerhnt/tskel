@@ -1,0 +1,13 @@
+## sample.php
+
+class Sample extends Base
+  const LIMIT
+
+  public function __construct(int $value)
+
+  public function read(?string $value = null): ?string
+
+  protected static function hidden(int $value = 2): void
+
+
+function greet(string $name = "guest"): string

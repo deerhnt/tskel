@@ -1,0 +1,28 @@
+#file: context.md
+file: false
+public_only: false
+
+comment:
+  enable: true
+  scope:
+    - global
+    - class
+    - method
+
+comment_tag:
+  enable: true
+  disable_lines: false
+
+# Optional wildcard inclusion runs before the sample regex filter.
+globs: []
+filters:
+  - 'sample\.(py|js|php|java|ts)$'
+
+excludes:
+  - 'generated|vendor'
+  - 'fixtures/.*'
+
+disable_gitignore: false
+disable_excludes_default: false
+
+lang: null

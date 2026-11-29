@@ -1,0 +1,9 @@
+## sample.ex
+
+defmodule Sample
+  def read(value \\ 2)
+
+  defp hidden(value)
+
+  defmacro build(value)
+

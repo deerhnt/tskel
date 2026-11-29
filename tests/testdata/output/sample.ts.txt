@@ -1,0 +1,13 @@
+## sample.ts
+
+class Sample extends Base
+  static readonly LIMIT: number
+
+ public constructor(private value: number)
+
+ public read(value?: number): string
+
+ protected hidden(value: number = 2): void
+
+
+function greet(name: string = "guest"): string

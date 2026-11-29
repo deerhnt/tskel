@@ -1,0 +1,42 @@
+# All values below match the application defaults.
+# This file documents common options without changing the default behavior.
+
+# Input paths and language selection.
+paths: ["./"]
+lang: null
+public_only: false
+
+# Display output by default. Use --file to save a file.
+file: false
+quiet: false
+format: text
+style: auto
+segment: 0
+segment_dir: .tskel
+
+# Documentation comments and built-in comment tags.
+comment:
+  enable: true
+  scope: [all]
+comment_tag:
+  enable: true
+  disable_lines: false
+
+# File selection. Gitignore and built-in exclusions remain enabled.
+# Globs narrow paths before regex filters. Quote patterns; * also matches /.
+globs: []
+filters: []
+excludes: []
+disable_gitignore: false
+disable_excludes_default: false
+
+# Optional custom searches and relation analysis.
+find_rules: []
+relation:
+  enable: false
+  include_import: true
+  class:
+    create_instance: true
+    call_instance: false
+    call_static: false
+    references: true

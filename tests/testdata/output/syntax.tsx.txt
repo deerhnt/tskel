@@ -1,0 +1,54 @@
+## syntax.tsx
+
+class Base
+
+
+interface Reader
+ public public_read(value: number): number
+
+
+interface ExtendedReader extends Reader
+ public load(...values: number[]): Promise<number[]>
+
+
+class Sample extends Base implements ExtendedReader
+  static readonly PUBLIC_LIMIT: number
+
+  static readonly PROTECTED_LIMIT: number
+
+  static readonly PRIVATE_LIMIT: number
+
+ public public_read(value: number = 1): number
+
+ protected protected_read(): void
+
+ private private_read(): void
+
+ public static public_static(value: number): number
+
+ private static private_static(value: number): number
+
+ public abstract abstract_read(): number
+
+ public async load(...values: number[]): Promise<number[]>
+
+ public get value(): number
+
+ public set value(value: number)
+
+
+function View()
+
+class GenericBase
+
+
+interface GenericReader
+ public generic_read(value: T): T
+
+
+interface Writer
+
+
+class GenericSample extends GenericBase<string> implements GenericReader<string>, Writer
+ public abstract generic_read(value: string): string
+

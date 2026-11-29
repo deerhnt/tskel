@@ -1,0 +1,115 @@
+{
+  "schema_version": 2,
+  "files": [
+    {
+      "path": "repo.py",
+      "language": "py",
+      "is_entry": false,
+      "class_names": [
+        "Repo"
+      ],
+      "comments": [
+        "Python style example without executing application code."
+      ],
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "Repo",
+          "qualified_name": "Repo",
+          "visibility": null,
+          "modifiers": [],
+          "comments": [
+            "Store a value."
+          ],
+          "span": {
+            "start_byte": 65,
+            "end_byte": 264
+          },
+          "source": "class Repo:",
+          "bases": [],
+          "interfaces": [],
+          "is_abstract": false,
+          "members": [
+            {
+              "kind": "constant",
+              "name": "LIMIT",
+              "qualified_name": "Repo.LIMIT",
+              "visibility": "public",
+              "modifiers": [
+                "static"
+              ],
+              "comments": [],
+              "span": {
+                "start_byte": 107,
+                "end_byte": 121
+              },
+              "source": "LIMIT: int = 3",
+              "type": "int"
+            },
+            {
+              "kind": "constructor",
+              "name": "__init__",
+              "qualified_name": "Repo.__init__",
+              "visibility": "public",
+              "modifiers": [],
+              "comments": [],
+              "span": {
+                "start_byte": 127,
+                "end_byte": 185
+              },
+              "source": "def __init__(self, value: int):",
+              "return_type": null,
+              "declaration_keyword": null,
+              "parameters": [
+                {
+                  "name": "self",
+                  "type": null,
+                  "default": null,
+                  "source": "self",
+                  "is_receiver": true
+                },
+                {
+                  "name": "value",
+                  "type": "int",
+                  "default": null,
+                  "source": "value: int",
+                  "is_receiver": false
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "label",
+              "qualified_name": "Repo.label",
+              "visibility": "public",
+              "modifiers": [
+                "static"
+              ],
+              "comments": [],
+              "span": {
+                "start_byte": 209,
+                "end_byte": 264
+              },
+              "source": "def label(value: int) -> str:",
+              "return_type": "str",
+              "declaration_keyword": null,
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": "int",
+                  "default": null,
+                  "source": "value: int",
+                  "is_receiver": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comment_tags": [],
+      "exports": [],
+      "find_results": []
+    }
+  ],
+  "relations": []
+}

@@ -1,0 +1,17 @@
+## sample.scala
+
+trait Reader
+  abstract def read(value: Int): String
+
+
+class Sample extends Base with Reader
+  val LIMIT: Int
+
+  def this(value: Int)
+
+  override final def read(value: Int): String
+
+  def hidden(value: Int = 2): Unit
+
+  def combine(first: Int)(second: String): String
+

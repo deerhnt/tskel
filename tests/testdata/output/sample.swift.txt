@@ -1,0 +1,17 @@
+## sample.swift
+
+protocol Reader
+  public func read(value: Int) -> String
+
+
+class Sample : Base, Reader
+  static let LIMIT: Int
+
+  public init(value: Int)
+
+  public func read(value: Int = 2) -> String
+
+  private func hidden(value: Int) async throws -> String
+
+
+public func Sample.build(value: Int) -> String

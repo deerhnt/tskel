@@ -1,0 +1,15 @@
+## sample.cs
+
+interface Reader
+  public string Read(int value)
+
+
+class Sample : Base, Reader
+  const int LIMIT
+
+  public Sample(int value)
+
+  public string Read(int value = 2)
+
+  protected static void Hidden(params string[] values)
+

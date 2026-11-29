@@ -1,0 +1,33 @@
+## syntax.scala
+
+object Settings:
+  const PUBLIC_LIMIT: Int
+
+  const PRIVATE_LIMIT: Int
+
+  [public] public_static(value: Int): Int
+
+  [private] private_static(value: Int): Int
+
+
+class Base:
+
+
+trait Reader:
+  [public, abstract] public_read(value: Int): Int
+
+
+trait ExtendedReader(Reader):
+
+
+class Sample(Base, ExtendedReader):
+  [public] public_read(value: Int = 1): Int
+
+  [protected] protected_read(): Unit
+
+  [private] private_read(): Unit
+
+  [public, abstract] abstract_read(): Int
+
+  [public, final] final_read(values: String*): Int
+

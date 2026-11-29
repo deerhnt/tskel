@@ -1,0 +1,31 @@
+## syntax.rs
+
+struct Sample:
+
+
+trait Reader:
+  [public] read_contract(&self) -> i32
+
+
+trait ExtendedReader(Reader):
+
+
+Sample.read_contract(&self) -> i32
+
+const Sample.PUBLIC_LIMIT: i32
+
+const Sample.PRIVATE_LIMIT: i32
+
+Sample.public_read(&self, value: i32) -> i32
+
+Sample.private_read(&self)
+
+Sample.internal_read(&self)
+
+Sample.public_static(value: i32) -> i32
+
+Sample.private_static(value: i32) -> i32
+
+[const] Sample.constant_read(value: i32) -> i32
+
+[unsafe] Sample.unsafe_read(value: i32) -> i32

@@ -1,0 +1,2 @@
+.sample { color: blue; }
+@media (min-width: 600px) { .sample { display: grid; } }

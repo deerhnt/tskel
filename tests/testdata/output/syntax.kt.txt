@@ -1,0 +1,32 @@
+## syntax.kt
+
+class Base
+
+
+interface Reader
+  public fun read_contract(): Int
+
+
+class Sample : Base, Reader
+  public fun public_read(value: Int = 1): Int
+
+  protected fun protected_read(): Unit
+
+  private fun private_read(): Unit
+
+  internal fun internal_read(): Unit
+
+  public abstract fun abstract_read(): Int
+
+  public abstract override fun read_contract(): Int
+
+  public open fun virtual_read(vararg values: String): Int
+
+  const val PUBLIC_LIMIT: Int
+
+  const val PRIVATE_LIMIT: Int
+
+  public fun public_static(value: Int): Int
+
+  private fun private_static(value: Int): Int
+

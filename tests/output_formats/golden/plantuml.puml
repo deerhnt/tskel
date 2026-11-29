@@ -1,0 +1,35 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+package "demo.py" as p_27419e27638ba26c {
+  abstract class "Base" as c_ee47f0e5d224488c {
+    + {abstract} calculate() : int
+  }
+  note top of c_ee47f0e5d224488c : Base documentation.
+
+  class "Repo" as c_1995782f8f0c1827 {
+    + {static} MAX_RETRIES : Final[int]
+    + repository : str
+    + {static} ping(value: int) : int
+  }
+  note top of c_1995782f8f0c1827 : Stores records.
+  note right of c_1995782f8f0c1827::repository
+  Property documentation.
+  end note
+
+  class "Client" as c_0bbb59aa53112a54 {
+    + __init__(repo: Repo)
+    + calculate() : int
+    + run(service: Repo)
+  }
+  note top of c_0bbb59aa53112a54 : Client documentation.
+  note right of c_0bbb59aa53112a54::run
+  Saves one record.
+  end note
+}
+c_0bbb59aa53112a54 ..> c_1995782f8f0c1827 : call_instance
+c_0bbb59aa53112a54 ..> c_1995782f8f0c1827 : call_static
+c_0bbb59aa53112a54 ..> c_1995782f8f0c1827 : create_instance
+c_0bbb59aa53112a54 ..> c_1995782f8f0c1827 : references
+c_ee47f0e5d224488c <|-- c_0bbb59aa53112a54
+@enduml

@@ -1,0 +1,14 @@
+## sample.rb
+
+module Services
+  class Sample < Base
+    LIMIT
+
+    def initialize(value)
+
+    def read(value = 2)
+
+    def self.build(value)
+
+    def hidden(value)
+

@@ -1,0 +1,15 @@
+## sample.cpp
+
+class Sample : Base
+  static const int LIMIT
+
+  public Sample(int value)
+
+  public virtual const char* read(int value) const
+
+  public static int count(int value)
+
+  protected void hidden(int value = 2)
+
+
+public int Sample.count(int value)

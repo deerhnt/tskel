@@ -1,0 +1,26 @@
+find_rules:
+  - id: audit_markers
+    title: Audit Markers
+    pattern: '@audit:\s*[^\r\n]+'
+    target: comment
+    disable_lines: false
+    whole_line: false
+
+  - id: debug_calls
+    title: Debug Calls
+    pattern: '\b(?:print|echo|console\.log|System\.out\.println?)\b'
+    target: non_comment
+    disable_lines: false
+    whole_line: true
+
+  - id: legacy_references
+    title: Legacy References
+    pattern: '(?i)\blegacy_client\b'
+    target: all
+    disable_lines: false
+
+  - id: multiline_audit
+    title: Multiline Audit
+    pattern: '@audit:[^\r\n]*\r?\n[ \t]*(?:[*#][ \t]*)?[^\r\n]+'
+    target: comment
+    disable_lines: false

@@ -1,0 +1,38 @@
+## demo.py
+
+from abc import ABC, abstractmethod
+from typing import Final
+
+# Base documentation.
+class Base(ABC):
+  @abstractmethod
+  def calculate(self) -> int:
+
+
+# Stores records.
+class Repo:
+  MAX_RETRIES: Final[int]
+
+  # Property documentation.
+  @property
+  def repository(self) -> str:
+
+  @staticmethod
+  def ping(value: int) -> int:
+
+
+# Client documentation.
+class Client(Base):
+  def __init__(self, repo: Repo):
+
+  def calculate(self) -> int:
+
+  # Saves one record.
+  def run(self, service: Repo):
+ call service.save
+ call Repo.ping
+   new Repo
+
+
+def handle(service: Repo):
+ call service.save

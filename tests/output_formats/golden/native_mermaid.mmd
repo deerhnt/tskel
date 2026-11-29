@@ -1,0 +1,27 @@
+classDiagram
+namespace p_27419e27638ba26c["demo.py"] {
+  class c_ee47f0e5d224488c["Base"] {
+    <<Abstract>>
+    +calculate() -&gt; int*
+  }
+  note for c_ee47f0e5d224488c "Base documentation."
+
+  class c_1995782f8f0c1827["Repo"] {
+    +MAX_RETRIES: Final~int~$
+    +repository: str
+    +ping(value: int) -&gt; int$
+  }
+  note for c_1995782f8f0c1827 "Stores records."
+
+  class c_0bbb59aa53112a54["Client"] {
+    +__init__(repo: Repo)
+    +calculate() -&gt; int
+    +run(service: Repo)
+  }
+  note for c_0bbb59aa53112a54 "Client documentation."
+}
+c_0bbb59aa53112a54 ..> c_1995782f8f0c1827 : call_instance
+c_0bbb59aa53112a54 ..> c_1995782f8f0c1827 : call_static
+c_0bbb59aa53112a54 ..> c_1995782f8f0c1827 : create_instance
+c_0bbb59aa53112a54 ..> c_1995782f8f0c1827 : references
+c_ee47f0e5d224488c <|-- c_0bbb59aa53112a54

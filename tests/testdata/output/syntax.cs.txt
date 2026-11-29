@@ -1,0 +1,37 @@
+## syntax.cs
+
+class Base
+
+
+interface Reader
+  public int public_read(int value)
+
+
+interface ExtendedReader : Reader
+
+
+class Sample : Base, ExtendedReader
+  const int PUBLIC_LIMIT
+
+  const int PROTECTED_LIMIT
+
+  const int PRIVATE_LIMIT
+
+  const int READONLY_LIMIT
+
+  public int public_read(int value = 1)
+
+  protected void protected_read()
+
+  private void private_read()
+
+  internal void internal_read()
+
+  public static int public_static(int value)
+
+  private static int private_static(int value)
+
+  public abstract int abstract_read()
+
+  public virtual int virtual_read(params string[] values)
+

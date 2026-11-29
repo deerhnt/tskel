@@ -1,0 +1,12 @@
+## sample.go
+
+struct Sample
+
+
+interface Reader
+  func Read(value int) string
+
+
+func Sample.Read(value int) string
+
+func greet(first, second string) (string, error)

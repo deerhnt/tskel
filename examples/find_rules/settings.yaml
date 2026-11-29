@@ -1,0 +1,33 @@
+file: false
+comment_tag:
+  enable: false
+
+find_rules:
+  - id: audit_markers
+    title: Audit Markers
+    pattern: '@audit:[^\r\n]+'
+    target: comment
+    enabled: true
+
+  - id: debug_calls
+    title: Debug Calls
+    pattern: '\b(?:print|console\.log)\s*\('
+    target: non_comment
+    whole_line: true
+
+  - id: shared_tokens
+    title: Shared Tokens
+    pattern: SHARED_TOKEN
+    target: all
+    disable_lines: true
+
+  - id: multiline_audit
+    title: Multiline Audit
+    pattern: '@audit:[^\r\n]+\n[ \t]*\*[^\r\n]+'
+    target: comment
+
+  - id: string_markers
+    title: String Markers
+    pattern: literal_marker
+    target: non_comment
+    enabled: false

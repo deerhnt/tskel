@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__PAGE_TITLE__</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<style>[x-cloak]{display:none!important}</style>
+</head>
+<body class="bg-slate-50 pb-10 text-sm text-slate-800 antialiased" x-data="app()" x-cloak>
+
+<header class="bg-slate-800 text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-4">
+    <h1 class="text-lg font-semibold tracking-tight">__TITLE__</h1>
+    <span class="ml-auto text-xs text-slate-400" x-text="`generated ${D.generated}`"></span>
+  </div>
+</header>
+
+<div class="mx-auto mt-4 flex max-w-7xl flex-col gap-4 px-4 lg:flex-row">
+
+<!-- Side pane -->
+<aside class="lg:w-80 lg:shrink-0">
+  <div class="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+
+    <!-- Filters -->
+    <div class="rounded border border-slate-200 bg-white p-3 shadow-sm">
+      <div class="text-xs font-medium uppercase tracking-wide text-slate-500">Filters</div>
+      <div class="mt-3 space-y-3">
+        <div x-show="kinds.length > 1 || (tab === 'decl' && kinds.length === 1 && classOptions.length)">
+          <div class="mb-1 text-xs font-medium text-slate-500" x-text="kindLabel"></div>
+          <div class="flex flex-wrap gap-2">
+            <template x-for="k in kinds" :key="tab + ':' + k.name">
+              <button type="button" class="rounded border px-2 py-1 text-xs font-medium"
+                      :class="off[tab + ':' + k.name] ? 'border-slate-200 bg-white text-slate-400' : cat(k.cat).badge"
+                      @click="off[tab + ':' + k.name] = !off[tab + ':' + k.name]">
+                <span x-text="k.name"></span>
+              </button>
+            </template>
+          </div>
+        </div>
+        <label class="block"><span class="mb-1 block text-xs font-medium text-slate-500">Name</span>
+          <input x-model.debounce.200ms="name" placeholder="a,b = OR   !x = exclude" :class="ui.input"></label>
+        <label class="block"><span class="mb-1 block text-xs font-medium text-slate-500">File</span>
+          <input x-model.debounce.200ms="file" @input="exactFile = false" placeholder="a,b = OR   !x = exclude" :class="ui.input"></label>
+        <fieldset :disabled="tab !== 'decl'">
+          <legend class="mb-1 text-xs font-medium text-slate-500">Member / Function visibility</legend>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <template x-for="v in visibilityOptions" :key="v">
+              <label class="flex items-center gap-1">
+                <input type="checkbox" :value="v" x-model="vis">
+                <span :class="{ 'font-medium text-gray-800': !v }" x-text="v || 'unspecified'"></span>
+              </label>
+            </template>
+          </div>
+        </fieldset>
+        <fieldset :disabled="tab !== 'decl'">
+          <legend class="mb-1 text-xs font-medium text-slate-500">Static modifier</legend>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <label class="flex items-center gap-1"><input type="checkbox" value="static" x-model="staticModes"> Static</label>
+            <label class="flex items-center gap-1"><input type="checkbox" value="non-static" x-model="staticModes"> Non-static</label>
+          </div>
+        </fieldset>
+        <fieldset x-show="tab === 'decl' && classOptions.length">
+          <legend class="mb-1 text-xs font-medium text-slate-500">Class / Interface</legend>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <template x-for="type in classOptions" :key="type">
+              <label class="flex items-center gap-1">
+                <input type="checkbox" :value="type" x-model="classTypes">
+                <span x-text="type === 'concrete' ? 'Concrete class' : type"></span>
+              </label>
+            </template>
+          </div>
+        </fieldset>
+
+        <div class="border-t border-slate-100 pt-2">
+          <button type="button" class="flex w-full items-center justify-between text-xs font-medium text-slate-600 hover:text-slate-900" @click="adv = !adv">
+            <span>More options</span>
+            <svg viewBox="0 0 24 24" class="h-4 w-4 transition-transform" :class="adv ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="mt-3 space-y-3" x-show="adv">
+            <label class="block"><span class="mb-1 block text-xs font-medium text-slate-500">Group by</span>
+              <select x-model="groupBy" :class="ui.input">
+                <template x-for="[v, l] in groupOptions" :key="v"><option :value="v" x-text="l"></option></template>
+              </select></label>
+            <label class="block"><span class="mb-1 block text-xs font-medium text-slate-500">Language</span>
+              <select x-model="language" :class="ui.input">
+                <option value="">All languages</option>
+                <template x-for="l in D.languages" :key="l"><option :value="l" x-text="l"></option></template>
+                <option value="__none__" x-show="D.hasNoLanguage">(none)</option>
+              </select></label>
+            <div class="flex flex-wrap gap-3 text-xs">
+              <label class="flex items-center gap-1"><input type="checkbox" x-model="showSource"> Source</label>
+              <label class="flex items-center gap-1"><input type="checkbox" x-model="showComments"> Comments</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-right">
+          <button type="button" class="text-xs text-slate-600 underline hover:text-slate-900" @click="reset()">Reset filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Files -->
+    <div class="rounded border border-slate-200 bg-white p-3 shadow-sm">
+    <div class="text-xs font-medium uppercase tracking-wide text-slate-500">Files</div>
+    <ul class="mt-2 max-h-96 overflow-y-auto text-xs">
+      <template x-for="r in fileRows" :key="r.key">
+        <li class="flex items-center gap-1 rounded py-0.5 pr-1" :class="file === r.value ? 'bg-blue-50 text-blue-800' : 'hover:bg-slate-50'"
+            :style="{paddingLeft: (r.depth * 8 + 2) + 'px'}">
+          <button type="button" class="w-3 shrink-0 text-slate-400" x-show="r.kind === 'dir'" @click="treeClosed[r.key] = !treeClosed[r.key]"
+                  x-text="treeClosed[r.key] ? '▸' : '▾'"></button>
+          <span class="w-3 shrink-0" x-show="r.kind === 'file'"></span>
+          <button type="button" class="min-w-0 flex-1 truncate text-left font-mono" :title="r.path" @click="selectTreePath(r)" x-text="r.label"></button>
+          <span class="font-mono text-slate-500" x-text="r.count"></span>
+        </li>
+      </template>
+    </ul>
+    <div class="pt-2">
+      <button type="button" class="rounded p-1 text-blue-600 hover:bg-blue-50 hover:text-blue-800" title="Copy locations" aria-label="Copy locations"
+              @click="copy(filtered.map(loc).filter(Boolean).join('\n'))"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></button>
+    </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main pane -->
+<div class="min-w-0 flex-1 space-y-4">
+
+<!-- Summary -->
+<section>
+  <div class="rounded border border-l-4 border-slate-200 border-l-slate-400 bg-white p-3 shadow-sm">
+    <div class="flex items-baseline gap-3">
+      <span class="text-xs font-medium uppercase tracking-wide text-slate-500">Detail level</span>
+      <span class="text-xl font-semibold text-slate-700" x-text="D.level.replace('-', '–')"></span>
+      <span class="text-xs text-slate-400">inferred from the fields present</span>
+    </div>
+
+    <div class="mt-4 grid gap-4 py-2 sm:grid-cols-2">
+      <div>
+      <dl class="grid grid-cols-4 gap-2">
+        <template x-for="c in CATS" :key="c">
+          <div>
+            <dt><span class="inline-block rounded border px-2 py-0.5 text-xs font-medium" :class="cat(c).badge" x-text="cat(c).label"></span></dt>
+            <dd class="mt-1 text-xl font-semibold" :class="cat(c).text" x-text="D.catCounts[c] || 0"></dd>
+          </div>
+        </template>
+      </dl>
+    <div class="mt-3 flex h-4 gap-px overflow-hidden rounded bg-slate-100" x-show="D.total">
+      <template x-for="c in CATS" :key="c">
+        <div class="flex items-center justify-center text-[10px] font-medium leading-none text-white" :class="cat(c).bar"
+             :title="cat(c).label" x-show="D.catCounts[c]" :style="{width: share(c) + '%'}" x-text="share(c) >= 10 ? Math.round(share(c)) + '%' : ''"></div>
+      </template>
+    </div>
+      </div>
+      <dl class="grid grid-cols-4 gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+        <template x-for="[k, v] in [['Files', D.fileCount], ['Declarations', D.total], ['Languages', D.languages.length], ['Entry files', D.entryCount]]" :key="k">
+          <div>
+            <dt class="border border-transparent py-0.5 text-xs uppercase tracking-wide text-slate-500" x-text="k"></dt>
+            <dd class="mt-1 text-xl font-semibold" x-text="v"></dd>
+          </div>
+        </template>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<ul class="list-disc pl-5 text-xs text-amber-700" x-show="D.notes.length">
+  <template x-for="n in D.notes"><li x-text="n"></li></template>
+</ul>
+
+<!-- Items -->
+<main class="space-y-3">
+  <div class="flex flex-wrap gap-1 border-b border-slate-200 text-xs" x-show="tabs.length > 1">
+    <template x-for="t in tabs" :key="t.id">
+      <button type="button" class="-mb-px rounded-t border px-3 py-1.5 font-medium"
+              :class="tab === t.id ? 'border-slate-200 border-b-slate-50 bg-slate-50 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'"
+              @click="setTab(t.id)"><span x-text="t.label"></span> <span class="font-mono text-slate-400" x-text="D.items[t.id].length"></span></button>
+    </template>
+  </div>
+  <div class="flex flex-wrap items-center gap-2 text-xs">
+    <span class="mr-auto text-slate-500" x-text="`${filtered.length} / ${items.length} shown`"></span>
+    <label class="flex items-center gap-1 text-slate-500">Sort by
+      <select x-model="sortBy" :class="ui.select">
+        <option value="source">Source</option><option value="name">Name</option><option value="kind">Kind</option>
+      </select></label>
+    <button type="button" :class="ui.btn" x-show="groupBy !== 'none'" @click="closed = {}">Expand all</button>
+    <button type="button" :class="ui.btn" x-show="groupBy !== 'none'" @click="collapseAll()">Collapse all</button>
+  </div>
+  <p class="text-slate-500" x-show="!filtered.length">Nothing matches the current filters.</p>
+  <template x-for="g in groups" :key="g.gid">
+    <section class="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
+      <div x-show="groupBy !== 'none'" class="flex items-center gap-2 border-b border-slate-200 bg-slate-100 px-4 py-2">
+        <button type="button" class="w-5 shrink-0 rounded text-slate-500 hover:bg-slate-200"
+                @click="closed[g.gid] = !closed[g.gid]" :aria-expanded="!closed[g.gid]"
+                :aria-label="closed[g.gid] ? 'Expand group' : 'Collapse group'"
+                x-text="closed[g.gid] ? '▸' : '▾'"></button>
+        <button type="button" class="break-all text-left font-mono text-xs font-medium hover:underline"
+                x-show="groupBy === 'file' && g.items[0].path" @click="selectTreePath({kind: 'file', value: g.items[0].path})"
+                title="Filter by this file" x-text="g.key"></button>
+        <span class="break-all font-mono text-xs font-medium"
+              x-show="groupBy !== 'file' || !g.items[0].path" x-text="g.key"></span>
+        <button type="button" :class="ui.copy" title="Copy this block" aria-label="Copy this block"
+                @click.stop="copy(g.items.map(f => fmt(f)).join('\n\n'))"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+        <span class="rounded bg-white px-1.5 text-xs text-slate-600" x-show="fileInfo(g)?.language" x-text="fileInfo(g)?.language"></span>
+        <span class="rounded border border-emerald-200 bg-emerald-50 px-1.5 text-xs text-emerald-700" x-show="fileInfo(g)?.entry"
+              title="The language handler detected an entry point">entry</span>
+      </div>
+      <div class="space-y-1 border-b border-slate-100 px-4 py-2 text-xs italic text-slate-600"
+           x-show="tab === 'decl' && groupBy === 'file' && showComments && !closed[g.gid] && fileInfo(g)?.comments.length">
+        <template x-for="(c, i) in (fileInfo(g)?.comments || [])" :key="i"><p class="whitespace-pre-line" x-text="c"></p></template>
+      </div>
+      <template x-if="groupBy === 'none' || !closed[g.gid]">
+      <ul class="divide-y divide-slate-100">
+        <template x-for="f in g.items" :key="f.id">
+          <li class="relative border-l-4 py-3 pl-4 pr-24" :class="tone(f).border" :style="indent(f)">
+
+            <div class="absolute right-3 top-3 flex items-center gap-1">
+              <span class="font-mono text-xs text-slate-500"
+                    x-show="f.line != null && tab !== 'tag' && !showsExcerpt(f)" x-text="lineLabel(f.line)"></span>
+              <button type="button" :class="ui.copy" title="Copy this block" aria-label="Copy this block" @click="copy(fmt(f))"><svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+            </div>
+
+            <!-- Declarations -->
+            <template x-if="tab === 'decl'">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <template x-for="m in attributes(f)" :key="m">
+                    <span class="rounded px-1.5 py-0.5 text-xs font-medium" :class="attributeColor(m)" x-text="m"></span>
+                  </template>
+                  <span class="rounded border px-2 py-0.5 text-xs font-medium" :class="cat(f.cat).badge" x-text="f.kind"></span>
+                  <button type="button" class="break-all text-left font-mono text-sm font-semibold text-slate-800 hover:underline" title="Filter by this name"
+                          @click="name = f.name" x-text="f.name"></button>
+                  <span class="rounded bg-slate-100 px-1.5 text-xs text-slate-600" x-show="f.members != null" x-text="`${f.members} members`"></span>
+                </div>
+                <p class="mt-2 break-all font-mono text-xs text-slate-800" x-show="f.signature" x-text="f.signature"></p>
+                <p class="mt-1 break-all text-xs text-slate-600" x-show="f.bases?.length"><span class="text-slate-500">bases:</span> <span class="font-mono" x-text="(f.bases || []).join(', ')"></span></p>
+                <p class="mt-1 break-all text-xs text-slate-600" x-show="f.interfaces?.length"><span class="text-slate-500">interfaces:</span> <span class="font-mono" x-text="(f.interfaces || []).join(', ')"></span></p>
+                <div class="mt-2 space-y-1 text-xs italic text-slate-600" x-show="showComments && f.comments?.length">
+                  <template x-for="(c, i) in (f.comments || [])" :key="i"><p class="whitespace-pre-line" x-text="c"></p></template>
+                </div>
+              </div>
+            </template>
+
+            <!-- Find results -->
+            <template x-if="tab === 'find'">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" class="rounded border px-2 py-0.5 text-xs font-medium" :class="cat('other').badge" title="Filter by this rule"
+                          @click="name = f.kind" x-text="f.kind"></button>
+                  <span class="text-sm font-semibold text-slate-800" x-text="f.name"></span>
+                </div>
+              </div>
+            </template>
+
+            <!-- Comment tags -->
+            <template x-if="tab === 'tag'">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" class="rounded border px-2 py-0.5 text-xs font-medium" :class="cat('attribute').badge" title="Filter by this tag"
+                          @click="name = f.kind" x-text="f.kind"></button>
+                  <span class="font-mono text-xs text-slate-500" x-show="f.line != null" x-text="lineLabel(f.line)"></span>
+                </div>
+                <p class="mt-2 whitespace-pre-line font-semibold text-slate-800" x-text="f.text"></p>
+              </div>
+            </template>
+
+            <!-- Exports -->
+            <template x-if="tab === 'export'">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded border px-2 py-0.5 text-xs font-medium" :class="cat('callable').badge">export</span>
+                <button type="button" class="break-all text-left font-mono text-sm font-semibold text-slate-800 hover:underline" title="Filter by this name"
+                        @click="name = f.name" x-text="f.name"></button>
+                <span class="rounded bg-slate-100 px-1.5 text-xs text-slate-600" x-show="f.binding" x-text="f.binding"></span>
+                <span class="break-all rounded bg-slate-100 px-1.5 font-mono text-xs text-slate-600" x-show="f.module" x-text="f.module"></span>
+              </div>
+            </template>
+
+            <!-- Relations -->
+            <template x-if="tab === 'relation'">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded border px-2 py-0.5 text-xs font-medium" :class="cat('other').badge" x-text="f.kind"></span>
+                  <button type="button" class="break-all text-left font-mono text-sm font-semibold text-slate-800 hover:underline" title="Filter by this name"
+                          @click="name = f.name" x-text="f.name"></button>
+                  <span class="text-slate-400">→</span>
+                  <span class="break-all font-mono text-sm text-slate-800" x-text="f.target"></span>
+                  <span class="rounded bg-slate-100 px-1.5 text-xs text-slate-600" x-show="f.binding" x-text="f.binding"></span>
+                </div>
+              </div>
+            </template>
+
+            <template x-if="showsExcerpt(f)">
+              <div class="mt-3 overflow-x-auto rounded bg-slate-50 py-2 font-mono text-xs">
+                <template x-for="(text, i) in excerptLines(f)" :key="i">
+                  <div class="flex min-h-4"><span class="w-14 shrink-0 select-none border-r border-slate-200 pr-2 text-right text-slate-500"
+                       x-show="f.line != null" x-text="f.line + i"></span><code class="whitespace-pre pl-3" x-text="text"></code></div>
+                </template>
+              </div>
+            </template>
+          </li>
+        </template>
+      </ul>
+      </template>
+    </section>
+  </template>
+</main>
+
+</div>
+</div>
+
+<div class="fixed bottom-4 right-4 rounded bg-slate-800 px-3 py-1.5 text-xs text-white shadow" x-show="toast" x-text="toast"></div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+function app() {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  // The data never changes. Frozen objects are not wrapped by Alpine's reactivity (no proxy per item), which keeps 10k+ items cheap.
+  [D, D.files, ...Object.values(D.items)].forEach(Object.freeze);
+  const CATS = ['container', 'callable', 'attribute', 'other'];
+  const CAT = {
+    container: { label: 'Classes, types & modules', badge: 'bg-sky-50 text-sky-700 border-sky-200',             border: 'border-l-sky-400',     bar: 'bg-sky-500',     text: 'text-sky-700' },
+    callable:  { label: 'Callables',  badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', border: 'border-l-emerald-400', bar: 'bg-emerald-500', text: 'text-emerald-700' },
+    attribute: { label: 'Attributes', badge: 'bg-amber-50 text-amber-700 border-amber-200',       border: 'border-l-amber-400',   bar: 'bg-amber-500',   text: 'text-amber-700' },
+    other:     { label: 'Other',      badge: 'bg-slate-50 text-slate-600 border-slate-200',       border: 'border-l-slate-300',   bar: 'bg-slate-400',   text: 'text-slate-600' },
+  };
+  const TABS = [
+    { id: 'decl', label: 'Declarations', kind: 'Kind' }, { id: 'find', label: 'Find results', kind: 'Rule' },
+    { id: 'tag', label: 'Tags', kind: 'Tag' }, { id: 'export', label: 'Exports', kind: '' },
+    { id: 'relation', label: 'Relations', kind: 'Kind' },
+  ];
+  const catRank = c => { const i = CATS.indexOf(c); return i < 0 ? 99 : i; };
+  // "a,b" = any of; "!x" = exclude. Case-insensitive substring match.
+  const match = (text, v) => {
+    const ts = v.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+    text = text.toLowerCase();
+    const inc = ts.filter(t => t[0] !== '!');
+    const exc = ts.filter(t => t[0] === '!' && t.length > 1).map(t => t.slice(1));
+    return (!inc.length || inc.some(t => text.includes(t))) && !exc.some(t => text.includes(t));
+  };
+  // Text the Name filter searches: the name and the item text (the kind too, except for declarations).
+  const hay = (tab, f) => [f.name, f.text, tab === 'decl' ? '' : f.kind].join('\n');
+  const BY = {
+    source: (a, b) => a.id - b.id,
+    name: (a, b) => a.name.localeCompare(b.name),
+    kind: (a, b) => catRank(a.cat) - catRank(b.cat) || a.kind.localeCompare(b.kind),
+  };
+  const KEY = {
+    none: () => '',
+    file: f => f.path || '(no file)',
+    kind: f => f.kind,
+    container: f => (f.path || '(no file)') + ' :: ' + (f.owner || '(file level)'),
+  };
+  const AUTO_COLLAPSE = 300; // above this many items the groups start collapsed, so a large report stays responsive
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  // Files seed the tree with 0 so files without items stay listed; items add their own count.
+  const buildTree = items => {
+    const mk = (name, path) => ({ name, path, dirs: new Map(), files: new Map(), count: 0 });
+    const root = mk('', '');
+    const add = (path, n) => {
+      if (!path) return;
+      const parts = path.split('/').filter(Boolean);
+      const name = parts.pop();
+      let node = root;
+      node.count += n;
+      for (const p of parts) {
+        if (!node.dirs.has(p)) node.dirs.set(p, mk(p, node.path ? node.path + '/' + p : p));
+        node = node.dirs.get(p);
+        node.count += n;
+      }
+      const file = node.files.get(name) || { name, path, count: 0 };
+      file.count += n;
+      node.files.set(name, file);
+    };
+    D.files.forEach(f => add(f.path, 0));
+    items.forEach(f => add(f.path, 1));
+    return root;
+  };
+  const TREES = {};
+  const treeFor = t => TREES[t] || (TREES[t] = buildTree(D.items[t]));
+  const FILES = new Map(D.files.filter(f => f.path).map(f => [f.path, f]));
+  const memberFilterKinds = new Set(['method', 'property', 'constructor', 'function']);
+  const visibilityOptions = [...new Set([
+    'public', 'protected', 'private', '',
+    ...D.items.decl.filter(row => memberFilterKinds.has(row.kind)).map(row => row.visibility),
+  ])];
+  const staticOptions = ['static', 'non-static'];
+  const classType = row => {
+    if (row.kind === 'class') return row.abstract || row.modifiers.includes('abstract') ? 'abstract' : 'concrete';
+    if (row.kind === 'struct') return 'concrete';
+    if (['interface', 'trait', 'protocol'].includes(row.kind)) return row.kind;
+    return '';
+  };
+  const classOptions = [...new Set(D.items.decl.map(classType).filter(Boolean))]
+    .sort((a, b) => Number(b === 'concrete') - Number(a === 'concrete') || a.localeCompare(b));
+  const attributeColors = {
+    public: 'bg-emerald-100 text-emerald-800',
+    protected: 'bg-amber-100 text-amber-900',
+    private: 'bg-rose-100 text-rose-800',
+    static: 'bg-sky-100 text-sky-800',
+    abstract: 'bg-violet-100 text-violet-800',
+  };
+  return {
+    visibilityOptions, classOptions,
+    D, CATS, tab: 'decl', name: '', file: '', exactFile: false, language: '', vis: [...visibilityOptions], _groupBy: 'file', sortBy: 'source',
+    staticModes: [...staticOptions], classTypes: [...classOptions],
+    adv: false, treeClosed: {}, showSource: true, showComments: true, closed: {}, off: {}, toast: '',
+    ui: {
+      input: 'w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs focus:border-slate-500 focus:outline-none',
+      select: 'rounded border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-800',
+      btn: 'rounded border border-slate-300 bg-white px-2 py-1 hover:bg-slate-50',
+      copy: 'shrink-0 rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700',
+    },
+    cat: c => Object.hasOwn(CAT, c) ? CAT[c] : CAT.other,
+    attributes: row => [...new Set([row.visibility, ...row.modifiers, row.abstract ? 'abstract' : ''].filter(Boolean))],
+    attributeColor: attr => Object.hasOwn(attributeColors, attr) ? attributeColors[attr] : 'bg-indigo-50 text-indigo-800',
+    tone(f) { return this.cat(this.tab === 'decl' ? f.cat : 'other'); },
+    share: c => D.total ? ((D.catCounts[c] || 0) / D.total) * 100 : 0,
+    get tabs() { return TABS.filter(t => t.id === 'decl' || D.items[t.id].length); },
+    init() { this.autoCollapse(); },
+    // The setter collapses large groupings before anything is rendered (an effect would run after the render).
+    get groupBy() { return this._groupBy; },
+    set groupBy(v) { this._groupBy = v; this.autoCollapse(); },
+    autoCollapse() { if (this.groupBy !== 'none' && this.filtered.length > AUTO_COLLAPSE) this.collapseAll(); },
+    setTab(id) {
+      this.tab = id;
+      if (!this.groupOptions.some(([v]) => v === this.groupBy)) this.groupBy = 'file';
+      this.autoCollapse();
+    },
+    get items() { return D.items[this.tab]; },
+    get kindLabel() { return TABS.find(t => t.id === this.tab).kind; },
+    get groupOptions() {
+      return [['file', 'File'], ['kind', this.kindLabel || 'Kind'], ...(this.tab === 'decl' ? [['container', 'Container']] : []), ['none', 'None']];
+    },
+    // Class-like declarations have their own filter controls.
+    get kinds() {
+      const m = new Map();
+      for (const f of this.items) {
+        if (this.tab === 'decl' && classType(f)) continue;
+        if (!m.has(f.kind)) m.set(f.kind, {name: f.kind, cat: this.tab === 'decl' ? f.cat : 'other'});
+      }
+      return [...m.values()].sort((a, b) => catRank(a.cat) - catRank(b.cat) || a.name.localeCompare(b.name));
+    },
+    // Flat, indented rows of the file tree (single-child directory chains are merged: a/b/c).
+    get fileRows() { const out = []; this.walk(treeFor(this.tab), 0, out); return out; },
+    walk(node, depth, out) {
+      for (let d of [...node.dirs.values()].sort(byName)) {
+        let label = d.name;
+        while (d.dirs.size === 1 && !d.files.size) { d = [...d.dirs.values()][0]; label += '/' + d.name; }
+        const key = 'd:' + d.path;
+        out.push({ key, kind: 'dir', label, path: d.path, value: d.path + '/', depth, count: d.count });
+        if (!this.treeClosed[key]) this.walk(d, depth + 1, out);
+      }
+      for (const f of [...node.files.values()].sort(byName)) {
+        out.push({ key: 'f:' + f.path, kind: 'file', label: f.name, path: f.path, value: f.path, depth, count: f.count });
+      }
+    },
+    selectTreePath(row) {
+      const exact = row.kind === 'file';
+      this.file = this.file === row.value && this.exactFile === exact ? '' : row.value;
+      this.exactFile = Boolean(this.file) && exact;
+    },
+    excerpt(f) {
+      if (this.tab === 'decl') return f.source;
+      if (this.tab === 'find') return f.text;
+      if (this.tab === 'relation') return f.expr;
+      return '';
+    },
+    excerptLines(f) { return this.excerpt(f).split(/\r\n|\n|\r/); },
+    showsExcerpt(f) { return Boolean(this.excerpt(f)) && (this.showSource || this.tab === 'find'); },
+    lineLabel(line) { return line == null ? '' : 'L' + line; },
+    // Location of an item: path[:line], plus ::qualified-name for declarations.
+    loc(f) {
+      if (!f.path) return '';
+      return f.path + (f.line ? ':' + f.line : '') + (this.tab === 'decl' ? '::' + f.name : '');
+    },
+    // Plain-text form of one item, for the Copy buttons.
+    fmt(f) {
+      const t = this.tab;
+      if (t === 'decl') {
+        const attrs = [f.visibility, ...f.modifiers, f.abstract ? 'abstract' : ''].filter(Boolean).join(' ');
+        return [`[${f.kind}] ${f.name}` + (attrs ? ` (${attrs})` : ''), f.path, f.signature,
+          f.bases.length ? 'bases: ' + f.bases.join(', ') : '', f.interfaces.length ? 'interfaces: ' + f.interfaces.join(', ') : '',
+          ...f.comments, f.source].filter(Boolean).join('\n');
+      }
+      if (t === 'find') return [`[${f.kind}] ${f.name}`, this.loc(f), f.text].filter(Boolean).join('\n');
+      if (t === 'tag') return [`[${f.kind}]`, this.loc(f), f.text].filter(Boolean).join('\n');
+      if (t === 'export') return [`[export] ${f.name}`, this.loc(f), [f.binding, f.module].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+      return [`[${f.kind}] ${f.name} -> ${f.target}`, this.loc(f), f.expr].filter(Boolean).join('\n');
+    },
+    // Members are indented under their container only in source order.
+    indent(f) {
+      if (this.tab !== 'decl' || this.sortBy !== 'source' || this.groupBy === 'kind' || !f.depth) return {};
+      return { paddingLeft: (16 + Math.min(f.depth, 6) * 20) + 'px' };
+    },
+    fileInfo(g) { return this.tab === 'decl' && this.groupBy === 'file' ? FILES.get(g.key) : undefined; },
+    get filtered() {
+      const t = this.tab;
+      return Object.freeze(this.items
+        .filter(f => !this.off[t + ':' + f.kind] && match(hay(t, f), this.name)
+          && (this.exactFile ? f.path === this.file : match(f.path, this.file))
+          && (!this.language || (this.language === '__none__' ? !f.language : f.language === this.language))
+          && (t !== 'decl' || this.matchesDeclarationFilters(f)))
+        .sort((a, b) => BY[this.sortBy](a, b) || a.id - b.id));
+    },
+    matchesDeclarationFilters(row) {
+      const type = classType(row);
+      if (type) return this.classTypes.includes(type);
+      if (!memberFilterKinds.has(row.kind)) return true;
+      const isStatic = row.kind !== 'constructor' && row.modifiers.includes('static');
+      const mode = isStatic ? 'static' : 'non-static';
+      return this.vis.includes(row.visibility) && this.staticModes.includes(mode);
+    },
+    get groups() {
+      const m = new Map();
+      for (const f of this.filtered) {
+        const k = KEY[this.groupBy](f);
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(f);
+      }
+      return Object.freeze([...m].map(([key, items]) => Object.freeze({ key, gid: `${this.tab}:${this.groupBy}:${key}`, items: Object.freeze(items) })));
+    },
+    collapseAll() { this.groups.forEach(g => this.closed[g.gid] = true); },
+    reset() {
+      this.name = this.file = this.language = '';
+      this.vis = [...visibilityOptions];
+      this.staticModes = [...staticOptions];
+      this.classTypes = [...classOptions];
+      this.exactFile = false;
+      this.off = {};
+    },
+    async copy(text) {
+      try { await navigator.clipboard.writeText(text); this.toast = 'Copied'; }
+      catch { this.toast = 'Copy failed'; }
+      setTimeout(() => this.toast = '', 1500);
+    },
+  };
+}
+</script>
+</body>
+</html>

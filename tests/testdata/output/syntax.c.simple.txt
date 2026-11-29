@@ -1,0 +1,10 @@
+## syntax.c
+
+struct Sample:
+
+
+public_read(int value): int
+
+[static] private_read(int value): int
+
+[static, inline] private_static(const int *values, int count): int

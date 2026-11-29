@@ -1,0 +1,9 @@
+## syntax.lua
+
+Sample:public_read(value)
+
+Sample.public_static(value)
+
+private_read(value)
+
+private_static(...)

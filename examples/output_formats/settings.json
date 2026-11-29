@@ -1,0 +1,6 @@
+{
+  "paths": ["examples/styles/repo.py"],
+  "format": "json",
+  "title": "Source overview",
+  "json_level": 3
+}

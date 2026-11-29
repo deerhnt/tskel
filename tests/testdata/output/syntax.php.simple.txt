@@ -1,0 +1,36 @@
+## syntax.php
+
+class Base:
+
+
+interface Reader:
+  [public] public_read(int $value = 1): int
+
+
+interface Writer:
+
+
+interface ExtendedReader(Reader, Writer):
+
+
+class Sample(Base, ExtendedReader):
+  const PUBLIC_LIMIT
+
+  const PROTECTED_LIMIT
+
+  const PRIVATE_LIMIT
+
+  [public] public_read(int $value = 1): int
+
+  [protected] protected_read(): void
+
+  [private] private_read(): void
+
+  [public, static] public_static(int $value): int
+
+  [private, static] private_static(int $value): int
+
+  [public, abstract] abstract_read(): int
+
+  [public, final] final_read(string ...$values): int
+

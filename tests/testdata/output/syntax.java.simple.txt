@@ -1,0 +1,49 @@
+## syntax.java
+
+class Base:
+
+
+class Reader:
+  [public] public_read(int value): int
+
+
+class ExtendedReader(Reader):
+
+
+class Sample(Base, ExtendedReader):
+  const int PUBLIC_LIMIT
+
+  const int PROTECTED_LIMIT
+
+  const int PRIVATE_LIMIT
+
+  [public] public_read(int value): int
+
+  [protected] protected_read(): void
+
+  [private] private_read(): void
+
+  [package] package_read(): void
+
+  [public, static] public_static(int value): int
+
+  [private, static] private_static(int value): int
+
+  [public, abstract] abstract_read(): int
+
+  [public, final] final_read(String... values): int
+
+
+class GenericBase:
+
+
+class GenericReader:
+  [public] generic_read(T value): T
+
+
+class Writer:
+
+
+class GenericSample(GenericBase<String>, GenericReader<String>, Writer):
+  [public, abstract] generic_read(String value): String
+

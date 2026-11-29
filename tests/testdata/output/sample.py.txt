@@ -1,0 +1,15 @@
+## sample.py
+
+class Base:
+
+
+class Sample(Base):
+  LIMIT: int
+
+  def __init__(self):
+
+  def read(self, value: int = 2, *, strict: bool = True) -> str:
+
+  @staticmethod
+  def build(value: str) -> str:
+

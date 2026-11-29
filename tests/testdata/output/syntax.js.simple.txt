@@ -1,0 +1,24 @@
+## syntax.js
+
+class Base:
+
+
+class Sample(Base):
+  const PUBLIC_LIMIT
+
+  const #PRIVATE_LIMIT
+
+ [public] public_read(value = 1)
+
+ [private] #private_read()
+
+ [public, static] public_static(value)
+
+ [private, static] #private_static(value)
+
+ [public, async] load(...values)
+
+ [public, get] value()
+
+ [public, set] value(value)
+

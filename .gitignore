@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+/build/
+/dist/
+/.coverage
+/htmlcov/
+
+# Default generated outlines and reports
+.tskel/
+.tskel.txt
+.tskel.puml
+.tskel.mmd
+.tskel.json
+/report.html

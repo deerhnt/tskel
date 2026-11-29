@@ -1,0 +1,16 @@
+file: false
+comment_tag:
+  enable: false
+
+find_rules:
+  - id: audit_markers
+    title: Audit Markers
+    pattern: '@audit:[^\r\n]+'
+    target: comment
+    enabled: false
+
+  - id: debug_calls
+    title: Debug Calls
+    pattern: '\b(?:print|console\.log)\s*\('
+    target: non_comment
+    enabled: false

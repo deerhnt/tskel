@@ -1,0 +1,6 @@
+paths: [examples/styles]
+format: text
+style: auto
+comment:
+  enable: true
+  scope: [all]

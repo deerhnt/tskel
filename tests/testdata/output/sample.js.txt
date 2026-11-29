@@ -1,0 +1,15 @@
+## sample.js
+
+class Sample extends Base
+  static LIMIT
+
+ constructor(value)
+
+ read(value: number): string
+
+ async load(value = "a  b")
+
+ #hidden()
+
+
+function greet(name = "guest")

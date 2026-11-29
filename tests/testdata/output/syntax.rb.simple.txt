@@ -1,0 +1,23 @@
+## syntax.rb
+
+class Base:
+
+
+module Reader:
+
+
+class Sample(Base):
+  const PUBLIC_LIMIT
+
+  const PRIVATE_LIMIT
+
+  [public] public_read(value = 1)
+
+  [public, static] public_static(value)
+
+  [protected] protected_read()
+
+  [private] private_read()
+
+  [public] final_read(*values)
+

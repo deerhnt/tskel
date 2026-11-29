@@ -1,0 +1,35 @@
+## syntax.cpp
+
+class Base
+
+
+class Reader
+  public abstract int public_read(int value) const
+
+
+class Sample : Base, Reader
+  static const int PUBLIC_LIMIT
+
+  static const int SECOND_LIMIT
+
+  static const int FIRST_GROUPED_LIMIT
+  static const int SECOND_GROUPED_LIMIT
+
+  public int public_read(int value = 1) const
+
+  public static int public_static(int value)
+
+  public abstract int abstract_read() const
+
+  public virtual int final_read() final
+
+  static const int PROTECTED_LIMIT
+
+  protected void protected_read()
+
+  static const int PRIVATE_LIMIT
+
+  private void private_read()
+
+  private static int private_static(int value)
+

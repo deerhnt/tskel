@@ -1,0 +1,4 @@
+:root { --public-limit: 101; }
+.sample:hover, #sample > .label { color: var(--color, blue); }
+@media (min-width: 600px) { .sample { display: grid; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }

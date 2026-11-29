@@ -1,0 +1,16 @@
+## sample.rs
+
+struct Sample
+
+
+trait Reader
+  const LIMIT: i32
+
+  pub fn read(&self, value: i32) -> String
+
+
+pub fn Sample.read(&self, value: i32) -> String
+
+fn Sample.hidden(&self)
+
+pub async fn greet(value: i32) -> String

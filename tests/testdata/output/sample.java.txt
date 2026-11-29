@@ -1,0 +1,15 @@
+## sample.java
+
+interface Reader
+  public String read(int value)
+
+
+class Sample extends Base implements Reader
+  static final int LIMIT
+
+  public Sample(int value)
+
+  public final String read(int value)
+
+  protected static void hidden(String... values)
+

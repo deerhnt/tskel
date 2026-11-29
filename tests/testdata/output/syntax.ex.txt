@@ -1,0 +1,15 @@
+## syntax.ex
+
+defmodule Sample
+  def public_read(value \\ 1)
+
+  defp private_read()
+
+  def public_static(value)
+
+  defp private_static(value)
+
+  defmacro build(value)
+
+  defmacrop private_macro(value)
+

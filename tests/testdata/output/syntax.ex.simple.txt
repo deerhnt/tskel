@@ -1,0 +1,15 @@
+## syntax.ex
+
+module Sample:
+  [public] public_read(value \\ 1)
+
+  [private] private_read()
+
+  [public] public_static(value)
+
+  [private] private_static(value)
+
+  [public] build(value)
+
+  [private] private_macro(value)
+

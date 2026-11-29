@@ -1,0 +1,11 @@
+paths: [examples/relations]
+comment_tag:
+  enable: false
+relation:
+  enable: true
+  include_import: true
+  class:
+    create_instance: true
+    call_instance: true
+    call_static: true
+    references: true

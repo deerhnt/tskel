@@ -1,0 +1,33 @@
+## syntax.swift
+
+class Base
+
+
+protocol Reader
+  public func public_read(value: Int) -> Int
+
+
+protocol ExtendedReader : Reader
+
+
+class Sample : Base, ExtendedReader
+  static let PUBLIC_LIMIT: Int
+
+  static let PRIVATE_LIMIT: Int
+
+  public func public_read(value: Int = 1) -> Int
+
+  private func private_read()
+
+  private func file_read()
+
+  internal func internal_read()
+
+  public static func public_static(value: Int) -> Int
+
+  private static func private_static(value: Int) -> Int
+
+  public class func class_read() -> Int
+
+  public final func final_read(_ values: String...) -> Int
+

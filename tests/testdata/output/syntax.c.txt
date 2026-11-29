@@ -1,0 +1,10 @@
+## syntax.c
+
+struct Sample
+
+
+int public_read(int value)
+
+static int private_read(int value)
+
+static inline int private_static(const int *values, int count)

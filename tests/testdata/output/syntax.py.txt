@@ -1,0 +1,36 @@
+## syntax.py
+
+class Base:
+
+
+class Reader(ABC):
+
+
+class Sample(Base, Reader):
+  PUBLIC_LIMIT: Final[int]
+
+  _PROTECTED_LIMIT: Final[int]
+
+  __PRIVATE_LIMIT: Final[int]
+
+  def public_read(self, value: int = 1) -> int:
+
+  def _protected_read(self) -> None:
+
+  def __private_read(self) -> None:
+
+  @staticmethod
+  def public_static(value: int) -> int:
+
+  @staticmethod
+  def __private_static(value: int) -> int:
+
+  @classmethod
+  def create(cls, value: int) -> int:
+
+  @abstractmethod
+  def abstract_read(self) -> int:
+
+  @property
+  def value(self) -> int:
+

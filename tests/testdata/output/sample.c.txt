@@ -1,0 +1,14 @@
+## sample.c
+
+struct Sample
+
+
+union Value
+
+
+enum Mode
+
+
+const char* read(int value)
+
+static int count(void)
