@@ -7,11 +7,11 @@ from ..arguments import parse_configuration
 from .extensions import OutputTransform, ExtractionTransform
 from ..extraction.comment_extractor import CommentType
 from ..configuration import GeneratorConfig
-from ..file_processor import FileProcessor
+from ..process.file_processor import FileProcessor
 from ..extraction.find_rules import CommentTagExtractor, FindRule, FindRuleExtractor
 from ..language_handlers import LanguageHandler, create_default_handlers
 from ..output.report import ReportBuilder
-from ..context_generator import ContextGenerator
+from ..process.context_generator import ContextGenerator
 from ..output.generation_result import GenerationResult
 from ..relation.relation_models import RelationConfigure
 from ..renderers.output_renderer_factory import OutputRendererFactory

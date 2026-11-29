@@ -24,7 +24,7 @@ MODULE_PATHS = (
     ('source_nodes', 'language_parser.source_nodes', 'SourceNodeSearch'),
     ('language_syntax', 'language_parser.language_syntax', 'LanguageSyntax'),
     ('language_styles', 'language_parser.language_styles', 'LanguageStyle'),
-    ('processor', 'context_generator', 'ContextGenerator'),
+    ('processor', 'process.context_generator', 'ContextGenerator'),
     ('comment_types', 'extraction.comment_extractor', 'CommentType'),
 )
 
@@ -75,24 +75,26 @@ def test_source_node_utilities_keep_import_and_serialization_identity(path):
         assert pickle.loads(reference) is owner
 
 
-@pytest.mark.parametrize('path', ('file_processor', 'generation.file_processor'))
-def test_file_input_module_lives_outside_generation_with_supported_imports(path):
-    implementation = importlib.import_module('tskel.file_processor')
+@pytest.mark.parametrize('path', ('file_processor', 'generation.file_processor', 'process.file_processor'))
+def test_file_input_module_lives_in_process_with_supported_imports(path):
+    implementation = importlib.import_module('tskel.process.file_processor')
     supported = importlib.import_module('tskel.' + path)
     root = Path(tskel.__file__).parent
     assert supported is implementation
-    assert Path(implementation.__file__) == root / 'file_processor.py'
+    assert Path(implementation.__file__) == root / 'process' / 'file_processor.py'
     assert tskel.generation.file_processor is implementation
     for name in ('FileProcessor', 'FileCollector', 'SourcePathFilter', 'GitIgnoreMatcher'):
         owner = getattr(implementation, name)
-        assert owner.__module__ == 'tskel.file_processor'
+        module = 'file_processor' if name == 'FileProcessor' else 'file_collector'
+        assert owner is getattr(importlib.import_module(f'tskel.process.{module}'), name)
+        assert owner.__module__ == f'tskel.process.{module}'
         reference = f'ctskel.{path}\n{name}\n.'.encode('ascii')
         assert pickle.loads(reference) is owner
 
 
-@pytest.mark.parametrize('path', ('processor', 'context_generator', 'generation.processor', 'generation.context_generator'))
+@pytest.mark.parametrize('path', ('processor', 'context_generator', 'generation.processor', 'generation.context_generator', 'process.context_generator'))
 def test_generator_paths_share_module_globals_and_result_types(path):
-    implementation = importlib.import_module('tskel.context_generator')
+    implementation = importlib.import_module('tskel.process.context_generator')
     supported = importlib.import_module('tskel.' + path)
     assert supported is implementation
     assert tskel.generation.processor is implementation
@@ -125,9 +127,23 @@ def test_handler_package_rename_keeps_one_implementation_and_saved_types(module_
         assert pickle.loads(reference) is owner
 
 
+@pytest.mark.parametrize(('name', 'module'), (
+    ('CliOverrides', 'models'),
+    ('GeneratorConfig', 'models'),
+    ('ConfigurationLoader', 'loader'),
+    ('ConfigurationError', 'validation'),
+))
+def test_configuration_exports_preserve_saved_references(name, module):
+    implementation = importlib.import_module(f'tskel.configuration.{module}')
+    owner = getattr(implementation, name)
+    assert getattr(tskel.configuration, name) is owner
+    reference = f'ctskel.configuration\n{name}\n.'.encode('ascii')
+    assert pickle.loads(reference) is owner
+
+
 def test_generation_namespace_needs_no_source_directory():
     root = Path(tskel.__file__).parent
-    assert (root / 'context_generator.py').is_file()
+    assert (root / 'process' / 'context_generator.py').is_file()
     assert (root / 'output' / 'generation_result.py').is_file()
     assert not (root / 'generation').exists()
     namespace = importlib.import_module('tskel.generation')

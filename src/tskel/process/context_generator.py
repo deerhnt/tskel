@@ -4,22 +4,23 @@ import os
 from collections.abc import Callable
 from difflib import SequenceMatcher
 
-from .extraction.ast_walker import AstWalker
-from .extraction.comment_extractor import CommentType, resolve_comment_types
-from .integration.extensions import OutputTransform
-from .extraction.result import ExtractionResult
-from .file_processor import FileCollector, FileProcessor
-from .output.generation_result import GenerationResult, PartitionDocument as PartitionDocument
-from .output.outline_formatter import OutlineFormatter
-from .configuration import DEFAULT_JSON_LEVEL
-from .output.diagram_notation import DiagramNotation
-from .output.diagram_graph import DiagramGraphBuilder
-from .renderers.output_renderer import OutputRenderer
-from .renderers.output_renderer_factory import OutputRendererFactory
-from .language_handlers import LanguageHandler
-from .output.report import ReportBuilder
-from .relation.relation_models import RelationConfigure
-from .relation.relation_resolver import RelationResolver
+from ..extraction.ast_walker import AstWalker
+from ..extraction.comment_extractor import CommentType, resolve_comment_types
+from ..integration.extensions import OutputTransform
+from ..extraction.result import ExtractionResult
+from .file_collector import FileCollector
+from .file_processor import FileProcessor
+from ..output.generation_result import GenerationResult, PartitionDocument as PartitionDocument
+from ..output.outline_formatter import OutlineFormatter
+from ..configuration import DEFAULT_JSON_LEVEL
+from ..output.diagram_notation import DiagramNotation
+from ..output.diagram_graph import DiagramGraphBuilder
+from ..renderers.output_renderer import OutputRenderer
+from ..renderers.output_renderer_factory import OutputRendererFactory
+from ..language_handlers import LanguageHandler
+from ..output.report import ReportBuilder
+from ..relation.relation_models import RelationConfigure
+from ..relation.relation_resolver import RelationResolver
 
 
 class ContextGenerator:

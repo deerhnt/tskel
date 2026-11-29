@@ -32,8 +32,9 @@ These examples use normal imports after installing tskel. They do not modify
 Root imports are the simplest access path. For module-specific imports,
 construction functions live in `tskel.integration.api`, extension contracts in
 `tskel.integration.extensions`, extraction stages in `tskel.extraction`,
-source-file input in `tskel.file_processor`, and orchestration in
-`tskel.context_generator`. Handler factories and concrete handlers live in
+source discovery in `tskel.process.file_collector`, file input in
+`tskel.process.file_processor`, and orchestration in
+`tskel.process.context_generator`. Handler factories and concrete handlers live in
 `tskel.language_handlers`. Shared language syntax, declaration styles, and source-node
 utilities live in `tskel.language_parser`. Shared models remain in
 `tskel.models`. Native parsing lives in
@@ -51,7 +52,7 @@ example, see [replace output rendering](customize_extensions.md#replace-output-r
 
 `GeneratorConfig.globs` and direct `ContextGenerator(globs=...)` apply wildcard
 selection before regex filters. Both glob and regex groups must match when set.
-`SourcePathFilter` in `tskel.file_processor` owns this policy; `*` also matches
+`SourcePathFilter` in `tskel.process.file_collector` owns this policy; `*` also matches
 `/`. Supplied path filters or collectors own their selection behavior, so other
 constructor selection options are not applied around them.
 

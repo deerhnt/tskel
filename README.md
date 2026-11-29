@@ -1,6 +1,8 @@
 # tskel
 
-![tskel logo](docs/assets/tskel_logo.png)
+![tskel logo](https://raw.githubusercontent.com/deerhnt/tskel/master/docs/assets/tskel_logo.png)
+
+[GitHub repository](https://github.com/deerhnt/tskel)
 
 ## Overview
 

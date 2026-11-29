@@ -39,10 +39,10 @@ from .integration.api import create_generator, generate_from_args
 from .arguments import CliHelpRequested, parse_configuration
 from .integration.extensions import OutputTransform, ExtractionTransform
 from .configuration import GeneratorConfig
-from .file_processor import FileProcessor
+from .process.file_processor import FileProcessor
 from .extraction.structure_extractor import StructureExtractor
 from .models import FileStructure
-from .context_generator import ContextGenerator
+from .process.context_generator import ContextGenerator
 from .output.generation_result import GenerationResult, PartitionDocument
 
 __all__ = [
@@ -106,7 +106,9 @@ _SUPPORTED_MODULES = {
     'source_nodes': 'language_parser.source_nodes',
     'language_syntax': 'language_parser.language_syntax',
     'language_styles': 'language_parser.language_styles',
-    'processor': 'context_generator',
+    'file_processor': 'process.file_processor',
+    'context_generator': 'process.context_generator',
+    'processor': 'process.context_generator',
     'languages': 'language_handlers',
 }
 for _name, _path in _SUPPORTED_MODULES.items():
