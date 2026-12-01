@@ -14,7 +14,7 @@ See what tskel produces and run examples for common tasks.
 
 - [Basic examples](../examples/basic/README.md) — inspect sample source files in several languages.
 - [Language examples](language_examples.md) — compare source code and generated outlines across languages.
-- [Python integration examples](../examples/extends/README.md) — explore parsing, analysis, generation, and extension hooks.
+- [Python extension examples](../examples/extends/README.md) — explore parsing, analysis, generation, and extension hooks.
 - [All examples](../examples/) — browse the full collection of sample files and runnable programs.
 
 ## Configuration
@@ -41,7 +41,7 @@ Generate text outlines, diagrams, JSON, or interactive HTML reports.
 - [JSON output reference](reports/json_format.md)
 - [HTML reports](reports/html_reports.md)
 
-## Python integration and customization
+## Extend tskel with Python
 
 Run tskel from Python, reuse parsed trees, or customize extraction and rendering.
 

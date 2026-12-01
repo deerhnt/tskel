@@ -1,7 +1,8 @@
-# Extension and library examples
+# Extend tskel with Python
 
-These runnable programs import tskel and stay separate from analyzed code samples.
-The library examples are grouped by task instead of a general API directory.
+These runnable programs demonstrate how to extend tskel with Python, including
+library integration, custom extraction, and output transforms. They stay separate
+from the source samples being analyzed and are grouped by task.
 
 | Directory | Purpose | Programs |
 | --- | --- | --- |

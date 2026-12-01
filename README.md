@@ -110,7 +110,7 @@ Run the commands below from the project directory to see how tskel selects
 files, formats outlines, and reports source evidence.
 
 - Compare source and generated outlines by language. [Basic samples](https://github.com/deerhnt/tskel/blob/master/examples/basic/README.md) · [Language examples](https://github.com/deerhnt/tskel/blob/master/docs/language_examples.md)
-- Try parsing, generation, and customization from Python. [Python examples](https://github.com/deerhnt/tskel/blob/master/examples/extends/README.md)
+- Extend tskel with Python: explore parsing, generation, and custom transforms. [Python extension examples](https://github.com/deerhnt/tskel/blob/master/examples/extends/README.md)
 - Browse sample projects, settings, and output by topic. [All examples](https://github.com/deerhnt/tskel/blob/master/docs/README.md#examples)
 
 | Task | Command | Result |
@@ -325,7 +325,7 @@ are opt-in.
 See [relation settings](https://github.com/deerhnt/tskel/blob/master/docs/source_inspection/source_inspection.md#relations) and the runnable
 [example and pattern guide](https://github.com/deerhnt/tskel/blob/master/examples/relations/README.md).
 
-## Python integration and customization
+## Extend tskel with Python
 
 Use tskel from Python to inspect syntax trees, generate outlines, or customize extraction and output.
 
