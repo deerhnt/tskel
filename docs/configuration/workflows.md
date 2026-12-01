@@ -17,6 +17,23 @@ and `repo.java`. The second overrides the configured paths and shows only
 `repo.py`. The explicit configuration still controls settings such as style and
 comment scope. Relative input and output paths start from the working directory.
 
+**Result:**
+
+```text
+## repo.java
+
+// Java style example without executing application code.
+class Repo
+  static final int LIMIT
+
+  public Repo(int value)
+
+  public static String label(int value)
+```
+
+The second command instead starts at `## repo.py` and uses Python signatures
+such as `def label(value: int) -> str:`.
+
 ## Narrow a directory in two steps
 
 ```sh
@@ -31,15 +48,38 @@ inclusion filter bypasses regex exclusions, while Gitignore still applies
 during directory traversal. For a single file argument, patterns match its
 basename. See [glob and regex selection](configuration.md#glob-and-regex-selection).
 
+The empty selection still succeeds.
+
+**Result:**
+
+```text
+Source files: 0 files / 0.00 KB
+Source path: examples/styles/
+```
+
 ## Override output for one run
 
 ```sh
 tskel --config=examples/output_formats/settings.json --format=text
-tskel examples --format=text --file --segment=1
+tskel examples --segment=1
 ```
 
 The first command uses the JSON settings file and its configured source, but
 the CLI selects a text outline. The configured heading is `Source overview`.
+
+**Result:**
+
+```text
+# Source overview
+
+## repo.py
+
+# Python style example without executing application code.
+# Store a value.
+class Repo:
+  LIMIT: int
+```
+
 The second writes a default index at `.tskel.txt` plus separate outlines under
 `.tskel/`, grouped by their first directory component. See
 [segmented output](../reports/output_formats.md#split-a-large-result).

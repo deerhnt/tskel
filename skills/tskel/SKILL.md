@@ -59,7 +59,7 @@ lists. Patterns match `/`‑separated paths relative to each input root:
 | `--json`, `--json=pretty`, `--format=json` | Schema-v2 JSON (`--json` / `--json=compact` is compact; `--json=pretty` and `--format=json` indent by 2 spaces). |
 | `--json_level=LEVEL` | JSON detail tier `1`–`5` (`--json-level` equivalent, default `5`): `1`–`2` declaration names/kinds, `3`–`4` members/visibility/signatures/inheritance, `5` excerpts/spans/comments/tags/`find_results`/`relations`. |
 | `--file[=PATH]` | Bare `--file`, `--file=1`, or `--file=true` saves to the format default (`.tskel.txt`, `.tskel.json`, `.tskel.puml`, `.tskel.mmd`). Other values (including `--file=0` or `--file=false`) are literal filenames, **not** stdout switches. |
-| `--segment[=N]` | Split saved text/diagram output by directory depth `0`–`5` (bare `--segment` selects `1`, writing partitions under `.tskel/`). Auto-enables default file output; unsupported for `format: json` when `N > 0`. |
+| `--segment[=MODE]` | Split saved text/diagram output by maximum directory depth `0`–`5` or per source with `file`. Bare `--segment` selects `1`. Auto-enables default file output; JSON supports only `0`. |
 | `--quiet` | Suppress stderr status logs and stdout file-write summaries while keeping generated output and errors. |
 
 In display mode (default when `file: false` and neither `--file` nor `--segment`

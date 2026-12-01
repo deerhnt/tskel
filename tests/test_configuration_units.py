@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 from tskel.comment_types import CommentType
-from tskel.configuration import CliOverrides, ConfigurationError, ConfigurationLoader
+from tskel.configuration import CliOverrides, ConfigurationError, ConfigurationLoader, Segment
 
 
 class TestFindRuleConfiguration(unittest.TestCase):
@@ -154,18 +154,18 @@ class TestSegmentConfiguration(unittest.TestCase):
                 CliOverrides(config=str(config_path))
             )
 
-        self.assertEqual(config.segment, 2)
+        self.assertIs(config.segment, Segment.DEPTH_2)
         self.assertEqual(config.segment_dir, 'generated')
 
     def test_defaults_segment_and_output_directory(self):
         with TemporaryDirectory() as temp_dir:
             config = ConfigurationLoader().load(CliOverrides(), cwd=temp_dir)
 
-        self.assertEqual(config.segment, 0)
+        self.assertIs(config.segment, Segment.NONE)
         self.assertEqual(config.segment_dir, '.tskel')
 
     def test_rejects_invalid_segment_values(self):
-        invalid_values = [-1, 6, 1.5, '2', True]
+        invalid_values = [-1, Segment.FILE.value, 1.5, '2', 'file', True]
         with TemporaryDirectory() as temp_dir:
             config_path = Path(temp_dir) / 'config.yaml'
             for value in invalid_values:

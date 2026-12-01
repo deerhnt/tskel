@@ -60,9 +60,9 @@ pipeline stage without replacing its orchestration.
 ## Configure standard behavior
 
 ```sh
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --comment=0
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --format=mermaid
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --file=context.txt
+tskel examples/basic/sample.py
+tskel examples/basic/sample.py --format=mermaid
+tskel examples/basic/sample.py --file=context.txt
 
 tskel examples/styles --glob='*.py'
 ```
@@ -131,7 +131,7 @@ The [example index](../../examples/extends/README.md) groups runnable programs b
 python examples/extends/parsing/inspect_tree.py
 python examples/extends/analysis/reuse_parsed_tree.py
 python examples/extends/output/custom_report.py
-python examples/extends/extensions/print_ast.py examples/basic/sample.py --config=examples/basic/tskel.yaml
+python examples/extends/extensions/print_ast.py examples/basic/sample.py
 ```
 
 Programs have main guards, so importing them does not run analysis or output.

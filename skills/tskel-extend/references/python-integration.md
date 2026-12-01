@@ -59,11 +59,12 @@ defaults follow `GeneratorConfig`, including enabled documentation comments;
 direct `ContextGenerator` construction disables those comments by default.
 
 For segmented text or diagram output, build a generator for that format and request
-`generate_with_report(paths, segment=1, partition_prefix='parts')`,
+`generate_with_report(paths, segment=Segment.DEPTH_1, partition_prefix='parts')`,
 then explicitly write `generation.document` as the index and each partition under
 `parts/<relative_path>`. Create parent directories and preserve the link layout.
-Writes overwrite matching destinations. Direct generation supports segment depths
-0 through 5; JSON segmented generation raises `ValueError`.
+Writes overwrite matching destinations. Import `Segment` from `tskel` and use
+`NONE`, `DEPTH_1` through `DEPTH_5`, or `FILE`. JSON segmented generation
+raises `ValueError`.
 
 ## Reuse CLI Options
 

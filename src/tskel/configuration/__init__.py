@@ -10,6 +10,7 @@ from .models import (
     OUTPUT_EXTENSIONS,
     CliOverrides,
     GeneratorConfig,
+    Segment,
     default_output_file,
 )
 from .validation import ConfigurationError, validate_json_level
@@ -25,6 +26,7 @@ __all__ = [
     "ConfigurationError",
     "ConfigurationLoader",
     "GeneratorConfig",
+    "Segment",
     "default_output_file",
     "validate_json_level",
 ]

@@ -32,7 +32,7 @@ CLI glob, filter, and exclude patterns append to the configured lists. See
 | `--json`, `--json=compact`, `--json=pretty` | Select compact or indented JSON. Bare `--json` selects compact output. |
 | `--json_level=LEVEL`, `--json-level=LEVEL` | Choose JSON detail from 1 to 5. Defaults to 5. |
 | `--file[=FILE]` | Write output to a file. Bare `--file` uses the format's default path. |
-| `--segment[=N]` | Split saved text or diagram output by directory depth. Values range from 0 to 5. Bare `--segment` selects 1. |
+| `--segment[=MODE]` | Split saved text or diagrams by maximum directory depth (`0`–`5`) or by source file (`file`). Bare `--segment` selects `1`; `0` keeps one document. |
 | `--color` | Color text outlines on stdout, including redirected stdout. Saved files stay plain. |
 | `--quiet` | Suppress status messages and write summaries. Display output and errors remain available. |
 | `-h`, `--help` | Show command help. |
@@ -40,10 +40,12 @@ CLI glob, filter, and exclude patterns append to the configured lists. See
 Run the following examples from the project root.
 
 ```sh
-tskel examples/styles --glob='*.py' --comment=0
+tskel examples/styles --glob='*.py'
 tskel examples/styles/repo.py --format=mermaid
-tskel examples --format=text --file --segment=1
+tskel examples --segment=1
+tskel examples --segment=file
 ```
 
 See [output formats](../reports/output_formats.md) for file names, streams,
-and segmentation, and [configuration workflows](workflows.md) for more examples.
+and [segmented output](../reports/output_segment.md) for depth and file-mode
+examples. See [configuration workflows](workflows.md) for more examples.

@@ -61,7 +61,7 @@ and lists such as `["src", "tests"]` where a list is required.
 | `style` | `--style` | `auto` | `style: simple` uses a language-neutral outline; `python` forces Python layout. See [styles](../reports/output_formats.md#choose-a-format-and-style). |
 | `file` | `--file[=FILE]` | `false` | `false` displays; `true` saves to the format default; `file: context.txt` chooses a file. |
 | `quiet` | `--quiet` | `false` | `true` hides completion/source messages and write summaries. Generated output, errors, and explicit help remain visible. |
-| `segment` | `--segment[=N]` | `0` | `segment: 1` writes an index and directory partitions when file output is enabled. Values: 0–5. |
+| `segment` | `--segment[=MODE]` | `0` | Settings accept a maximum directory depth from `0` to `5`. The CLI also accepts `file` for one partition per source file. |
 | `segment_dir` | YAML only | `.tskel` | `segment_dir: parts` places partition files under `parts/`. Ignored with `segment: 0`. |
 | `lang` | `--lang` | `null` | `lang: py` selects the Python handler. `null` uses suffix selection. |
 | `public_only` | `--public-only` or `--public_only` | `false` | `true` restricts class methods and constructors by visibility. The CLI flag accepts no value. |
@@ -103,15 +103,17 @@ to write declaration details. `--json_level=5` overrides that setting for
 one run. [Runnable JSON settings](../../examples/output_formats/settings.json).
 
 With `format: json`, `file: true` selects `.tskel.json`. JSON writes require
-`segment: 0`; `segment > 0` fails before reading sources or creating files.
+`segment: 0`; positive depths and `--segment=file` fail before reading sources
+or creating files.
 See [JSON outlines](../reports/json_format.md)
 for the schema and runnable examples.
 
-For a split text outline, use `tskel examples --format=text --file --segment=1`.
+For a split text outline, use `tskel examples --segment=1`.
 The corresponding settings are `format: text`, `file: true`, and `segment: 1`.
-`file` selects saving and `segment` sets the directory depth. An explicit CLI
+`file` selects saving and `segment` sets the maximum directory depth. An explicit CLI
 `--segment` enables default file output when needed. YAML `segment` takes
-effect when file output is enabled.
+effect when file output is enabled. Use `tskel examples --segment=file` for a
+separate output per source, such as `.tskel/basic/sample.py.txt`.
 
 This filters the [style examples](../../examples/styles/README.md) to Python:
 
@@ -156,7 +158,7 @@ or custom search results.
 For a visible public-member comparison, run:
 
 ```sh
-tskel examples/basic/sample.java --config=examples/basic/tskel.yaml --comment=0 --public-only --quiet
+tskel examples/basic/sample.java --public-only
 ```
 
 Stdout contains the public constructor and method, while the private
@@ -165,6 +167,10 @@ Stdout contains the public constructor and method, while the private
 ```text
 ## sample.java
 
+// Sample Java class for tree-sitter parsing.
+// @audit: job queued successfully
+// @audit: retry attempt
+// after timeout
 class RetryPolicy
   static final int MAX_RETRIES
 

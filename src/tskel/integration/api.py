@@ -6,7 +6,7 @@ from functools import partial
 from ..arguments import parse_configuration
 from .extensions import OutputTransform, ExtractionTransform
 from ..extraction.comment_extractor import CommentType
-from ..configuration import GeneratorConfig
+from ..configuration import GeneratorConfig, Segment
 from ..process.file_processor import FileProcessor
 from ..extraction.find_rules import CommentTagExtractor, FindRule, FindRuleExtractor
 from ..language_handlers import LanguageHandler, create_default_handlers
@@ -117,14 +117,14 @@ def _generate_configured(
         extraction_transform=extraction_transform,
         output_transform=output_transform,
     )
-    segment = config.segment if config.file is not None else 0
+    segment = config.segment if config.file is not None else Segment.NONE
     return generator.generate_with_report(
         config.paths, segment=segment, partition_prefix=_resolve_partition_prefix(config, segment),
     )
 
 
-def _resolve_partition_prefix(config: GeneratorConfig, segment: int) -> str:
-    if segment <= 0 or config.file is None:
+def _resolve_partition_prefix(config: GeneratorConfig, segment: Segment) -> str:
+    if segment is Segment.NONE or config.file is None:
         return ""
     index_path = os.path.abspath(config.file)
     output_root = os.path.abspath(config.segment_dir)

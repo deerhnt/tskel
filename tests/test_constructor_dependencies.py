@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from tree_sitter import Node
 
-from tskel import ContextGenerator, PythonHandler
+from tskel import ContextGenerator, PythonHandler, Segment
 from tskel.comment_extractor import CommentExtractor, CommentNormalizer
 from tskel.comment_types import CommentType
 from tskel.file_processor import ExtractionResult, FileProcessor
@@ -56,14 +56,14 @@ def test_native_source_path_identity_across_output_consumers(monkeypatch, separa
     assert graph_builder.partition(graph, {source_path}) == graph
 
     formatter = OutlineFormatter()
-    document, _partitions = JsonOutputRenderer(resolver, settings).render(extracted, 0, '')
+    document, _partitions = JsonOutputRenderer(resolver, settings).render(extracted, Segment.NONE, '')
     assert json.loads(document)['files'][0]['path'] == expected_path
     renderer = TextOutputRenderer(formatter, resolver, settings)
     expected_block = renderer.format_file_block(
         source_path, result.structure_lines, [], False,
         relations=relations[expected_path], relation_settings=settings,
     )
-    assert renderer.render(extracted, 0, '')[0] == renderer.format_document([expected_block])
+    assert renderer.render(extracted, Segment.NONE, '')[0] == renderer.format_document([expected_block])
 
 
 @pytest.mark.parametrize('separator', ['/', '\\'])
@@ -82,7 +82,7 @@ def test_partition_links_use_only_native_path_separators(monkeypatch, separator)
     result = ExtractionResult('sample.py', [], [], False, [], 0)
     for notation, extension in [(PlantUmlNotation(), '.puml'), (MermaidNotation(), '.mmd')]:
         renderer = DiagramOutputRenderer(DiagramGraphBuilder(), notation, RelationConfigure(), extension)
-        document, partitions = renderer.render([(result, 'sample.py')], 1, prefix)
+        document, partitions = renderer.render([(result, 'sample.py')], Segment.DEPTH_1, prefix)
         assert len(partitions) == 1
         assert prefix.replace(separator, '/') + '/_root' + extension in document
 

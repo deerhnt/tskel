@@ -164,7 +164,36 @@ The document below has been expanded across lines for readability:
 
 - Generate the [complete level 5 example](../../examples/output_formats/repo.json)
   with `tskel --config=examples/output_formats/json.yaml`.
-- Run `tskel --config=examples/output_formats/settings.json` for a titled
-  level 3 document.
 - See [Python integration](../python/customize_python.md#consume-structured-json)
   for reading the generated document in Python.
+
+Compare the level 1 result with the titled level 3 example:
+
+```sh
+tskel --config=examples/output_formats/settings.json --quiet
+```
+
+`meta.title` is `Source overview`. The `Repo` declaration now has a `members`
+array; its `label` entry shows the parameter type, return type, and static modifier:
+
+**Result:**
+
+```json
+{
+  "kind": "method",
+  "name": "label",
+  "qualified_name": "Repo.label",
+  "visibility": "public",
+  "modifiers": ["static"],
+  "return_type": "str",
+  "declaration_keyword": null,
+  "parameters": [
+    {
+      "name": "value",
+      "type": "int",
+      "default": null,
+      "is_receiver": false
+    }
+  ]
+}
+```

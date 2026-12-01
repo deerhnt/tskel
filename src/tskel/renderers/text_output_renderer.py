@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 import os
 
+from ..configuration import Segment
 from ..extraction.find_rules import FindRuleResult
 from ..extraction.result import ExtractionResult
 from ..relation.relation_models import DisplayRelation, RelationConfigure
@@ -26,13 +27,13 @@ class TextOutputRenderer(OutputRenderer):
         self._title = title
 
     def render(
-        self, extracted: list[tuple[ExtractionResult, str]], segment: int, partition_prefix: str,
+        self, extracted: list[tuple[ExtractionResult, str]], segment: Segment, partition_prefix: str,
         *, line_kinds: dict[int, str] | None = None,
     ) -> tuple[str, list[PartitionDocument]]:
-        """Render the complete outline or its populated directory partitions."""
+        """Render the complete outline or its populated partitions."""
         relations = _resolve_outline_relations(extracted, self._resolver, self._settings)
-        blocks = self._iter_file_blocks(extracted, relations, line_kinds if segment == 0 else None)
-        if segment == 0:
+        blocks = self._iter_file_blocks(extracted, relations, line_kinds if segment is Segment.NONE else None)
+        if segment is Segment.NONE:
             document = self.format_document([block for _result, block, _path in blocks])
             if self._title is not None and line_kinds is not None:
                 shifted = {index + self._title.count("\n") + 2: kind for index, kind in line_kinds.items()}
@@ -64,7 +65,7 @@ class TextOutputRenderer(OutputRenderer):
         return f"# {self._title}\n\n{document}"
 
     def render_with_metadata(
-        self, extracted: list[tuple[ExtractionResult, str]], segment: int, partition_prefix: str,
+        self, extracted: list[tuple[ExtractionResult, str]], segment: Segment, partition_prefix: str,
     ) -> tuple[str, list[PartitionDocument], dict[int, str]]:
         """Collect line categories through the same injectable rendering operation."""
         line_kinds: dict[int, str] = {}

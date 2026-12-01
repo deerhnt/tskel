@@ -1,6 +1,7 @@
 """Records and defaults for effective settings and explicit CLI overrides."""
 
 from dataclasses import dataclass, field
+from enum import IntEnum
 
 from ..extraction.comment_extractor import CommentType
 from ..extraction.find_rules import FindRule
@@ -21,12 +22,38 @@ DEFAULT_CONFIG_FILE = "tskel.yaml"
 DEFAULT_SEGMENT_DIR = ".tskel"
 
 
+class Segment(IntEnum):
+    """Represent the unsegmented, directory-depth, and per-source-file modes."""
+
+    NONE = 0
+    DEPTH_1 = 1
+    DEPTH_2 = 2
+    DEPTH_3 = 3
+    DEPTH_4 = 4
+    DEPTH_5 = 5
+    FILE = 99
+
+
+def normalize_segment(value: object, *, allow_numeric_strings: bool = False) -> Segment:
+    """Validate depth values and resolve them, ``file``, or an enum to a segment mode."""
+    if isinstance(value, Segment):
+        return value
+    if isinstance(value, str):
+        if value == "file":
+            return Segment.FILE
+        if allow_numeric_strings:
+            value = int(value)
+    if type(value) is int and Segment.NONE <= value <= Segment.DEPTH_5:
+        return Segment(value)
+    raise ValueError("segment must be an integer from 0 to 5 or 'file'.")
+
+
 @dataclass
 class CliOverrides:
     config: str | None = None
     paths: list[str] | None = None
     file: str | None = None
-    segment: int | None = None
+    segment: Segment | None = None
     enable_comment: bool | None = None
     comment_scope: list[str] | None = None
     excludes: list[str] | None = None
@@ -47,7 +74,7 @@ class CliOverrides:
 class GeneratorConfig:
     paths: list[str] = field(default_factory=lambda: ["./"])
     file: str | None = None
-    segment: int = 0
+    segment: Segment = Segment.NONE
     segment_dir: str = DEFAULT_SEGMENT_DIR
     enable_comment: bool = True
     comment_scope: set[CommentType] = field(default_factory=lambda: {CommentType.ALL})
@@ -70,3 +97,7 @@ class GeneratorConfig:
     json_compact: bool = False
     json_level: int = DEFAULT_JSON_LEVEL
     title: str | None = None
+
+    def __post_init__(self) -> None:
+        """Normalize legacy Python constructor inputs."""
+        self.segment = normalize_segment(self.segment)

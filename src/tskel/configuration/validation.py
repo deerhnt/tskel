@@ -6,7 +6,7 @@ from ..extraction.comment_extractor import CommentType
 from ..extraction.find_rules import FindRule, FindTarget
 from ..language_handlers import STYLE_NAMES
 from ..relation.relation_models import CLASS_RELATION_KINDS, RelationConfigure
-from .models import JSON_LEVELS, OUTPUT_EXTENSIONS
+from .models import JSON_LEVELS, OUTPUT_EXTENSIONS, Segment, normalize_segment
 
 
 class ConfigurationError(ValueError):
@@ -62,10 +62,15 @@ def require_bool(name: str, value: object) -> bool:
     return value
 
 
-def require_segment(name: str, value: object) -> int:
-    if type(value) is not int or not 0 <= value <= 5:
-        raise ConfigurationError(f"Configuration key '{name}' must be an integer from 0 to 5.")
-    return value
+def require_segment_depth(value: object) -> Segment:
+    """Require a numeric YAML depth before applying shared segment validation."""
+    message = "Configuration key 'segment' must be an integer from 0 to 5."
+    if type(value) is not int:
+        raise ConfigurationError(message)
+    try:
+        return normalize_segment(value)
+    except ValueError as error:
+        raise ConfigurationError(message) from error
 
 
 def require_string(name: str, value: object) -> str:

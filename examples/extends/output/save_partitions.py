@@ -8,7 +8,7 @@ Examples:
 import argparse
 from pathlib import Path
 
-from tskel import create_generator
+from tskel import Segment, create_generator
 
 
 def main() -> None:
@@ -17,7 +17,7 @@ def main() -> None:
     parser.add_argument("destination", type=Path, help="Output directory; matching files are overwritten.")
     destination = parser.parse_args().destination
     path = Path(__file__).resolve().parents[3] / "examples/basic/sample.py"
-    result = create_generator().generate_with_report([str(path)], segment=1, partition_prefix="parts")
+    result = create_generator().generate_with_report([str(path)], segment=Segment.DEPTH_1, partition_prefix="parts")
     destination.mkdir(parents=True, exist_ok=True)
     index = destination / "index.txt"
     index.write_text(result.document, encoding="utf-8")

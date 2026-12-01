@@ -3,6 +3,7 @@
 from abc import ABC, abstractmethod
 import os
 
+from ..configuration import Segment
 from ..extraction.result import ExtractionResult
 from ..relation.relation_models import DisplayRelation, RelationConfigure
 from ..relation.relation_resolver import RelationResolver
@@ -16,13 +17,13 @@ class OutputRenderer(ABC):
     def requires_structure(self) -> bool:
         return False
 
-    def validate_segment(self, segment: int) -> None:
+    def validate_segment(self, segment: Segment) -> None:
         """Reject invalid segmentation before the caller reads source files."""
-        if type(segment) is not int or not 0 <= segment <= 5:
-            raise ValueError("segment must be an integer from 0 to 5.")
+        if not isinstance(segment, Segment):
+            raise ValueError("segment must be a Segment enum member.")
 
     def render_with_metadata(
-        self, extracted: list[tuple[ExtractionResult, str]], segment: int, partition_prefix: str,
+        self, extracted: list[tuple[ExtractionResult, str]], segment: Segment, partition_prefix: str,
     ) -> tuple[str, list[PartitionDocument], dict[int, str]]:
         """Render plain content with optional semantic presentation metadata."""
         document, partitions = self.render(extracted, segment, partition_prefix)
@@ -30,22 +31,21 @@ class OutputRenderer(ABC):
 
     @abstractmethod
     def render(
-        self, extracted: list[tuple[ExtractionResult, str]], segment: int, partition_prefix: str,
+        self, extracted: list[tuple[ExtractionResult, str]], segment: Segment, partition_prefix: str,
     ) -> tuple[str, list[PartitionDocument]]:
         """Render files with validated segmentation, without reporting or output I/O."""
         ...
 
 
-def _partition_relative_path(relative_path: str, segment: int, extension: str) -> str:
-    """Map one source path to a directory partition while protecting the root name."""
+def _partition_relative_path(relative_path: str, segment: Segment, extension: str) -> str:
+    """Map a source to a file or directory partition while protecting the root name."""
+    if segment is Segment.FILE:
+        return relative_path + extension
     root_name = "_root" + extension
     parent_path = os.path.dirname(relative_path)
-    directory_parts = parent_path.split(os.sep) if parent_path not in ("", ".") else []
-    if len(directory_parts) < segment:
+    if parent_path in ("", "."):
         return root_name
-    partition_parts = directory_parts[:segment]
-    partition_parts[-1] += extension
-    partition_path = os.path.join(*partition_parts)
+    partition_path = os.sep.join(parent_path.split(os.sep)[:segment]) + extension
     if os.path.normcase(partition_path) == os.path.normcase(root_name):
         raise ValueError(f"Segment output directory partition conflicts with reserved '{root_name}'.")
     return partition_path

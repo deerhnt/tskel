@@ -37,6 +37,7 @@ Include documentation comments, built-in tags, named regex matches, and relation
 Generate text outlines, diagrams, JSON, or interactive HTML reports.
 
 - [Output formats](reports/output_formats.md)
+- [Segmented output](reports/output_segment.md)
 - [JSON output reference](reports/json_format.md)
 - [HTML reports](reports/html_reports.md)
 

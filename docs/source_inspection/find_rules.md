@@ -25,7 +25,7 @@ Start with the [Python input](../../examples/find_rules/sample.py) and the
 [example configuration](../../examples/find_rules/settings.yaml):
 
 ```sh
-tskel examples/find_rules/sample.py --config=examples/find_rules/settings.yaml --comment=0
+tskel examples/find_rules/sample.py --config=examples/find_rules/settings.yaml --comment=0 --quiet
 ```
 
 The configuration sets `file: false`, so the command displays its result. It
@@ -49,7 +49,11 @@ def greet(name: str) -> str:
     return f"Hello, {name}!"
 ```
 
-The operational summary goes to stderr. The document on stdout includes:
+`--quiet` hides the completion summary so the terminal shows the outline alone.
+
+![Terminal output with Audit Markers on lines 1 and 3, a Debug Calls match on line 10, and two Shared Tokens matches](../assets/find-rules-output.png)
+
+The document on stdout includes:
 
 ```text
 ## sample.py
@@ -148,10 +152,10 @@ line instead of only the matched `print(` or `console.log(` text.
 `disable_lines: true` removes line prefixes for one rule. In the example,
 `Shared Tokens` consequently displays two plain `SHARED_TOKEN` lines.
 
-To compare languages and see a multiline match, run:
+To see a multiline match in the JavaScript sample, run:
 
 ```sh
-tskel examples/find_rules/sample.py examples/find_rules/sample.js --config=examples/find_rules/settings.yaml --comment=0
+tskel examples/find_rules/sample.js --config=examples/find_rules/settings.yaml --comment=0
 ```
 
 The [JavaScript input](../../examples/find_rules/sample.js) contains:
@@ -162,9 +166,25 @@ The [JavaScript input](../../examples/find_rules/sample.js) contains:
  */
 ```
 
-Its `Multiline Audit` section includes:
+The JavaScript output shows the whole-line debug match, the unnumbered token
+matches, and the multiline comment together:
+
+**Result:**
 
 ```text
+### Debug Calls
+
+L9 -     console.log(`Hello, ${name}!`);
+
+---
+
+### Shared Tokens
+
+SHARED_TOKEN
+SHARED_TOKEN
+
+---
+
 ### Multiline Audit
 
 L1 -
@@ -178,7 +198,7 @@ For a multiline match, the starting line prefix occupies its own line. With
 ## Temporarily disable a rule
 
 Set `enabled: false` to stop a rule without deleting its definition. The
-example's `string_markers` rule is disabled even though both inputs contain a
+example's `string_markers` rule is disabled even though both sample files contain a
 matching string:
 
 ```yaml
@@ -189,8 +209,8 @@ matching string:
     enabled: false
 ```
 
-Change that setting to `enabled: true` and rerun the same command. Each file now
-includes:
+Change that setting to `enabled: true` and rerun the JavaScript command. Its
+output now includes:
 
 ```text
 ### String Markers

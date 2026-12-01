@@ -210,6 +210,33 @@ The input can be a one-shot iterable; aggregate it once. The `report_builder`
 keyword is available on `create_generator()` and `ContextGenerator`, rather
 than `generate_from_args()` or `tskel.cli.main()`.
 
+The [in-process example](../../examples/extends/extensions/generate_in_process.py)
+combines an output heading with an extraction policy that removes TODO tags
+from this input:
+
+```sh
+python examples/extends/extensions/generate_in_process.py examples/basic/sample.py --comment=0
+```
+
+The generated outline begins with the application heading and keeps the other
+tags:
+
+**Result:**
+
+```text
+# Application context
+
+## sample.py [entry]
+
+### Comment Tags
+
+L8 - FIXME: This fix test.
+L9 - REVIEW: This review test.
+L10 - HACK: This hack test.
+L11 - XXX: This xxx test.
+L12 - NOTE: This note test.
+```
+
 ## Errors and lifecycle
 
 | Condition | Library behavior | CLI behavior |
@@ -276,7 +303,8 @@ generation = generator.generate_with_report(['examples/basic/sample.py'])
 print(generation.document)
 ```
 
-The renderer's `validate_segment(segment)` runs before source discovery;
+The renderer receives `segment` as a `tskel.Segment` enum member.
+Its `validate_segment(segment)` runs before source discovery;
 `requires_structure` tells the default file processor whether to extract detached
 declarations. `render()` receives `(ExtractionResult, relative_path)` pairs and
 returns `(output_text, partitions)`, where partitions are `PartitionDocument`
@@ -307,9 +335,9 @@ the two syntaxes. Graph construction stays in `DiagramGraphBuilder`.
 | [custom_report.py](../../examples/extends/output/custom_report.py) | Customize the aggregate report through the generator factory. |
 
 ```sh
-python examples/extends/extensions/print_ast.py examples/basic/sample.py --config=examples/basic/tskel.yaml
-python examples/extends/extensions/collect_classes.py examples/basic/sample.py --config=examples/basic/tskel.yaml
-python examples/extends/extensions/custom_output.py examples/basic/sample.py --config=examples/basic/tskel.yaml
+python examples/extends/extensions/print_ast.py examples/basic/sample.py
+python examples/extends/extensions/collect_classes.py examples/basic/sample.py
+python examples/extends/extensions/custom_output.py examples/basic/sample.py
 python examples/extends/output/custom_report.py
 ```
 

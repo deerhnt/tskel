@@ -3,6 +3,7 @@
 import os
 from collections.abc import Callable
 from difflib import SequenceMatcher
+from typing import Literal
 
 from ..extraction.ast_walker import AstWalker
 from ..extraction.comment_extractor import CommentType, resolve_comment_types
@@ -12,7 +13,8 @@ from .file_collector import FileCollector
 from .file_processor import FileProcessor
 from ..output.generation_result import GenerationResult, PartitionDocument as PartitionDocument
 from ..output.outline_formatter import OutlineFormatter
-from ..configuration import DEFAULT_JSON_LEVEL
+from ..configuration import DEFAULT_JSON_LEVEL, Segment
+from ..configuration.models import normalize_segment
 from ..output.diagram_notation import DiagramNotation
 from ..output.diagram_graph import DiagramGraphBuilder
 from ..renderers.output_renderer import OutputRenderer
@@ -111,15 +113,18 @@ class ContextGenerator:
 
     def generate(self, paths: list[str]) -> str:
         """Generate one context document for the selected files or directories."""
-        self._output_renderer.validate_segment(0)
-        document, _partitions = self._output_renderer.render(self._prepare_sources(paths), 0, "")
+        self._output_renderer.validate_segment(Segment.NONE)
+        document, _partitions = self._output_renderer.render(self._prepare_sources(paths), Segment.NONE, "")
         return self._transform_output(document)
 
-    def generate_with_report(self, paths: list[str], segment: int = 0, partition_prefix: str = "") -> GenerationResult:
+    def generate_with_report(
+        self, paths: list[str], segment: Segment | int | Literal["file"] = Segment.NONE, partition_prefix: str = "",
+    ) -> GenerationResult:
         """Generate the document or segment index, partitions, and aggregate metadata."""
-        self._output_renderer.validate_segment(segment)
+        mode = normalize_segment(segment)
+        self._output_renderer.validate_segment(mode)
         extracted = self._prepare_sources(paths)
-        document, partitions, line_kinds = self._output_renderer.render_with_metadata(extracted, segment, partition_prefix)
+        document, partitions, line_kinds = self._output_renderer.render_with_metadata(extracted, mode, partition_prefix)
         transformed = self._transform_output(document)
         for partition in partitions:
             partition.document = self._transform_output(partition.document)

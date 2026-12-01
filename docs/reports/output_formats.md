@@ -25,12 +25,26 @@ unless the configuration selects a different format. It can include
 documentation comments, tags, find results, and relations as configured.
 
 ```sh
-tskel examples/styles/repo.py --format=text --comment=0
+tskel examples/styles/repo.py --format=text
 ```
 
-The outline begins with `## repo.py` and includes the `Repo` class, its constant,
-constructor, and static method. See the [language examples](../language_examples.md)
-for outlines from other languages.
+**Result:**
+
+```text
+## repo.py
+
+# Python style example without executing application code.
+# Store a value.
+class Repo:
+  LIMIT: int
+
+  def __init__(self, value: int):
+
+  @staticmethod
+  def label(value: int) -> str:
+```
+
+See the [language examples](../language_examples.md) for other signature styles.
 
 ## PlantUML output
 
@@ -39,7 +53,7 @@ PlantUML output starts with `@startuml` and ends with `@enduml`. It groups class
 Generate a PlantUML class diagram from [examples/basic/sample.java](../../examples/basic/sample.java):
 
 ```sh
-tskel examples/basic/sample.java --config=examples/basic/tskel.yaml --comment=0 --format=plantuml
+tskel examples/basic/sample.java --format=plantuml
 ```
 
 Its generated document is:
@@ -56,6 +70,7 @@ package "sample.java" as p_cb6b89aaffadea99 {
     + RetryPolicy(Repository repo, Logger logger)
     + void run()
   }
+  note top of c_4cade9e5d7ab34ba : Sample Java class for tree-sitter parsing.\n@audit: job queued successfully\n@audit: retry attempt\nafter timeout
 }
 @enduml
 ```
@@ -64,22 +79,38 @@ package "sample.java" as p_cb6b89aaffadea99 {
 
 Mermaid output starts with `classDiagram`. It uses Mermaid namespaces for source files and Mermaid syntax for class members and available relationships.
 
-Display a Mermaid diagram from the included sample:
+Generate Mermaid class diagram source for the
+[Python style sample](../../examples/styles/repo.py):
 
 ```sh
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --comment=0 --format=mermaid
+tskel examples/styles/repo.py --format=mermaid --quiet
+```
+
+![Mermaid classDiagram source for Repo, showing its file namespace, members, and documentation note](../assets/mermaid-output.png)
+
+For a larger example with multiple classes, use the
+[basic Python sample](../../examples/basic/sample.py):
+
+```sh
+tskel examples/basic/sample.py --format=mermaid
 ```
 
 The stderr status says `Format: mermaid`. Stdout contains only the diagram source:
 
 ```text
 classDiagram
+%% sample.py: Sample Python module for tree-sitter parsing.
+%% sample.py: TODO: This todo test.
+%% sample.py: Print greeting message.
+%% sample.py: @audit: track greeting output
+%% sample.py: after formatting the recipient.
 namespace p_98a15f28da07e9be["sample.py"] {
   class c_80f3f0411802cce7["Base"] {
     <<Abstract>>
     +calculate() -&gt; int*
     +__init__() -&gt; None
   }
+  note for c_80f3f0411802cce7 "Base class for demonstration purposes."
 
   class c_2209f11dba100630["Calculator"] {
     +MAX_RETRIES: Final~int~$
@@ -90,12 +121,32 @@ namespace p_98a15f28da07e9be["sample.py"] {
     +multiply(a: int, b: int) -&gt; int
     #_reset() -&gt; None
   }
+  note for c_2209f11dba100630 "Simple calculator class."
 }
 ```
 
 The `p_...` and `c_...` names are generated identifiers; labels such as
 `Calculator` identify the source declarations. The result is source for a
 Mermaid renderer, not an image. No renderer is required to generate it.
+
+The [relations example](../../examples/relations/README.md) shows another
+kind of diagram output: dependency edges from source evidence.
+
+```sh
+tskel --config=examples/relations/settings.yaml --format=mermaid
+```
+
+**Result:**
+
+```text
+c_49f3ae9048ab9df0 ..> c_61cc21262d92843d : references
+c_49f3ae9048ab9df0 ..> c_6e0655226368c2a2 : call_instance
+c_553010d616c41042 ..> c_656a1a2e90c769d4 : call_static
+c_553010d616c41042 ..> c_6a1bd18c68f90013 : create_instance
+```
+
+For example, the last two edges show `Client` calling `MathUtil` and
+constructing `Cache`. Match the IDs to the class labels declared above the edges.
 
 ## JSON output
 
@@ -124,8 +175,8 @@ Supported explicit styles are `c`, `cpp`, `csharp`, `css`, `elixir`, `go`,
 For example, compare these commands (the outputs below are excerpts):
 
 ```sh
-tskel examples/styles/repo.py --config=examples/styles/settings.yaml --comment=0 --style=simple --quiet
-tskel examples/styles/repo.py --config=examples/styles/settings.yaml --comment=0 --style=python --quiet
+tskel examples/styles/repo.py --style=simple
+tskel examples/styles/repo.py --style=python
 ```
 
 `simple` renders the static method as:
@@ -146,7 +197,7 @@ tskel examples/styles/repo.py --config=examples/styles/settings.yaml --comment=0
 Add `--color` to display a colored text outline:
 
 ```sh
-tskel examples/styles/repo.py --color --quiet
+tskel examples/styles/repo.py --color
 ```
 
 Source headings are bold magenta; class, struct, interface, and enum declarations
@@ -172,14 +223,13 @@ stderr message block. See [Output streams](#output-streams-and-exit-status).
 Bare `--file` or `--file=1` selects the format default;
 `--file=FILE` selects a filename. YAML uses `file: false`, `file: true`, or
 a filename. The checkout's root configuration uses application defaults,
-including display output. The sample configuration below also selects display
-until CLI `--file` overrides it.
+including display output.
 
 Create a disposable destination and save the outline:
 
 ```sh
 work_dir=$(mktemp -d)
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --file="$work_dir/context.txt"
+tskel examples/basic/sample.py --file="$work_dir/context.txt"
 ```
 
 The file `$work_dir/context.txt` contains the document without the status
@@ -252,7 +302,7 @@ Help is printed to stdout. A failed write does not emit a success summary.
 For example, redirect only the generated diagram while keeping messages visible:
 
 ```sh
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --format=mermaid > classes.mmd
+tskel examples/basic/sample.py --format=mermaid > classes.mmd
 ```
 
 The redirected file begins with `classDiagram`. When using `--file`, stdout
@@ -265,7 +315,7 @@ block; see [Python Integration](../python/customize_python.md).
 Use `--quiet` to display only the generated text, JSON, or diagram:
 
 ```sh
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --quiet
+tskel examples/basic/sample.py --quiet
 ```
 
 Or set the same default in YAML:
@@ -284,14 +334,17 @@ Quiet controls tskel's CLI messages, not printing performed by custom extensions
 
 ## Split a large result
 
+For a detailed walkthrough with directory and file-mode results, see
+[Segmented output](output_segment.md).
+
 Segmentation supports text and diagram formats. JSON segmented writes are rejected
 before source processing and file creation; display mode always stays unsegmented.
 
-Use `--file` to save to the format's default destination and `--segment=1` to
-split the result by the first directory level. Run from the project root:
+Use `--segment=1` to split the result by the first directory level and save
+to the default destination. Run from the project root:
 
 ```sh
-tskel examples --format=text --file --segment=1
+tskel examples --segment=1
 ```
 
 The command writes `.tskel.txt` as the index and writes directory outlines
@@ -303,10 +356,26 @@ selected, including when YAML has `file: false`. Existing destinations are
 preserved. The automatic choice is reported on stderr unless `--quiet` is set.
 YAML `segment` alone does not enable saving.
 
-`--segment` selects depth 1 and `--segment=N` selects depth 0 through 5. Depth 0
-still enables saving but writes a single document; positive depths write an index
-and partition files. Display output always shows one complete document. The
-partition directory is configured in YAML with `segment_dir`.
+`--segment` selects depth 1 and `--segment=N` selects a maximum depth from 0
+through 5. Depth 0 still enables saving but writes a single document. At depth 2,
+`basic/sample.py` goes into `.tskel/basic.txt`, while
+`extends/analysis/extract_structure.py` goes into `.tskel/extends/analysis.txt`.
+Only files directly under the source base go into `_root.txt`. No empty
+partitions are created to reach the requested depth.
+
+Use `--segment=file` to write a separate partition for each selected source:
+
+```sh
+tskel examples --segment=file
+tskel examples --segment=file --file=index.txt
+```
+
+The first command writes `.tskel.txt` as the index; the second writes `index.txt`
+instead. Both write partitions such as `.tskel/basic/sample.py.txt` and
+`.tskel/styles/repo.py.txt`. File mode keeps the relative directory and the
+original filename, then appends `.txt`, `.puml`, or `.mmd` for the chosen
+format. Set `segment_dir` in YAML to change the partition directory.
+Display output always shows one complete document.
 
 This self-contained example copies a sample into two levels of a temporary
 directory and writes its index and partitions there:
@@ -324,7 +393,7 @@ comment_tag:
 YAML
 (
   cd "$work_dir"
-  tskel . --format=text --file --segment=1
+  tskel . --segment=1
   cat .tskel.txt
 )
 ```

@@ -2,10 +2,10 @@
 
 [Documentation](README.md) / Language Examples
 
-These examples show excerpts from actual text output for four supported
+These examples show excerpts from actual text output for five supported
 languages. Run them from the `tskel` project directory after following
-[Getting Started](getting_started.md). Each uses the sample display settings,
-disables documentation comments, and leaves the default `auto` style selected.
+[Getting Started](getting_started.md). Each disables documentation comments
+and leaves the default `auto` style selected.
 The generated document also contains a file heading; operational/source status
 is sent separately to stderr. Extracted
 outlines omit method bodies and are not complete programs.
@@ -24,7 +24,7 @@ One method in the source class is:
 ```
 
 ```sh
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --comment=0
+tskel examples/basic/sample.py --comment=0
 ```
 
 The `Calculator` section includes:
@@ -63,7 +63,7 @@ One method in the source class uses JSDoc types:
 ```
 
 ```sh
-tskel examples/basic/sample.js --config=examples/basic/tskel.yaml --comment=0
+tskel examples/basic/sample.js --comment=0
 ```
 
 The outline includes the function and class signatures:
@@ -96,7 +96,7 @@ One method in the source class is:
 ```
 
 ```sh
-tskel examples/basic/sample.java --config=examples/basic/tskel.yaml --comment=0
+tskel examples/basic/sample.java --comment=0
 ```
 
 The result includes the class, constants, constructor, and method:
@@ -127,7 +127,7 @@ The source class includes these fields:
 ```
 
 ```sh
-tskel examples/basic/sample.ts --config=examples/basic/tskel.yaml --comment=0
+tskel examples/basic/sample.ts --comment=0
 ```
 
 The result preserves the type annotations and modifiers:
@@ -143,6 +143,37 @@ class RetryPolicy
 
 The ordinary instance field `retryCount` is not shown in this text outline;
 the class constant is. Diagram output can include attributes.
+
+## PHP
+
+Source: [examples/basic/sample.php](../examples/basic/sample.php).
+
+```sh
+tskel examples/basic/sample.php --comment=0
+```
+
+**Result:**
+
+```text
+## sample.php
+
+function greet(string $name): void
+
+class Basic
+
+
+class Calculator extends Basic
+  const MAX_RETRIES
+
+  public function __construct(Repository $repo, Logger $logger)
+
+  public static function add(int $a, int $b): int
+
+  public function multiply(int $a, int $b): int
+```
+
+The outline shows inheritance, parameter types, and the difference between
+static and instance methods.
 
 For all supported languages and suffixes, see [Configuration](configuration/configuration.md#languages).
 Use [Output Formats](reports/output_formats.md) to choose `simple`, another language

@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from tskel import ContextGenerator, GeneratorConfig, PythonHandler, create_generator
+from tskel import ContextGenerator, GeneratorConfig, PythonHandler, Segment, create_generator
 from tskel.output.report import ReportBuilder
 
 
@@ -189,6 +189,16 @@ def test_generation_entry_points_preserve_document_and_metadata(tmp_path, capsys
     assert result.partitions == []
     assert list(tmp_path.iterdir()) == [source]
     assert capsys.readouterr() == ('', '')
+
+
+@pytest.mark.parametrize('segment', [Segment.FILE, 'file'])
+def test_python_file_segmentation_preserves_source_filename(tmp_path: Path, segment):
+    source = tmp_path / 'sample.py'
+    source.write_text('class Repo: pass\n', encoding='utf-8')
+
+    result = create_generator().generate_with_report([str(source)], segment=segment)
+
+    assert [partition.relative_path for partition in result.partitions] == ['sample.py.txt']
 
 
 # Request: Preserve validation order and errors consistently across every format.

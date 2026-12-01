@@ -2,6 +2,7 @@
 
 import os
 
+from ..configuration import Segment
 from ..extraction.result import ExtractionResult
 from ..relation.relation_models import RelationConfigure
 from ..output.diagram_notation import DiagramNotation
@@ -27,12 +28,12 @@ class DiagramOutputRenderer(OutputRenderer):
         return True
 
     def render(
-        self, extracted: list[tuple[ExtractionResult, str]], segment: int, partition_prefix: str,
+        self, extracted: list[tuple[ExtractionResult, str]], segment: Segment, partition_prefix: str,
     ) -> tuple[str, list[PartitionDocument]]:
         """Render one graph or a linked overview with standalone graph partitions."""
         graph = self._builder.build(extracted, self._settings)
         grouped: dict[str, set[str]] = {}
-        if segment:
+        if segment is not Segment.NONE:
             for _result, path in extracted:
                 grouped.setdefault(_partition_relative_path(path, segment, self._extension), set()).add(path)
         partitions: list[PartitionDocument] = []
@@ -44,4 +45,4 @@ class DiagramOutputRenderer(OutputRenderer):
         prefix = partition_prefix.replace(os.sep, "/").rstrip("/")
         links = tuple((prefix + "/" if prefix else "") + item.relative_path.replace(os.sep, "/")
                       for item in partitions)
-        return self._notation.render(graph, links, overview=bool(segment)), partitions
+        return self._notation.render(graph, links, overview=segment is not Segment.NONE), partitions

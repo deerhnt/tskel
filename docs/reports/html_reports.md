@@ -32,14 +32,32 @@ Use `--title="My project"` to supply a title for the page and browser tab.
 ### Include search results or relations
 
 ```sh
-tskel examples/find_rules/sample.py --config=examples/find_rules/settings.yaml --json --json_level=5 | tskel-report --output=find-report.html
-tskel --config=examples/relations/settings.yaml --json --json_level=5 | tskel-report --output=relations-report.html
+tskel examples/find_rules/sample.py --config=examples/find_rules/settings.yaml --json | tskel-report --output=find-report.html
+tskel --config=examples/relations/settings.yaml --json | tskel-report --output=relations-report.html
 ```
 
 The first report includes the **Find results** tab with matches such as
 **Audit Markers**. The second includes **Relations** using the sample's enabled
 relation settings. The converter displays evidence from the supplied JSON.
-Choose the JSON detail level and evidence settings when generating the input.
+These examples use the default JSON detail level of 5. Choose the detail level
+and evidence settings when generating the input.
+
+**Result:**
+
+| Report | Tab | Example evidence |
+| --- | --- | --- |
+| `find-report.html` | Find results | `Audit Markers` in `sample.py`: line 1 contains `@audit: document greeting behavior.` and line 3 contains `@audit: review greeting output.` |
+| `find-report.html` | Find results | `Debug Calls` in `sample.py`: line 10 shows `print(f"Hello, {name}!")`. |
+| `relations-report.html` | Relations | `Client` constructs `Cache` and calls `MathUtil.round`. |
+
+Open **Find results** in `find-report.html` to see the matches and their source lines.
+
+![Find results tab showing audit markers, a debug call, and shared token matches](../assets/tskel-html-find-results.png)
+
+Open **Relations** in `relations-report.html` and select `client.js` in the
+file tree to focus on that file's imports, references, and calls.
+
+![Relations tab filtered to client.js, showing the Repo import and Cache construction](../assets/tskel-html-relations.png)
 
 | JSON detail | What the report can show |
 | --- | --- |

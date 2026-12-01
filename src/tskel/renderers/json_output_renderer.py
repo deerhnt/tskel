@@ -4,7 +4,7 @@ from collections import Counter
 import json
 import os
 
-from ..configuration import DEFAULT_JSON_LEVEL, validate_json_level
+from ..configuration import DEFAULT_JSON_LEVEL, Segment, validate_json_level
 from ..extraction.result import ExtractionResult
 from ..output.generation_result import PartitionDocument
 from ..relation.relation_models import DisplayRelation, RelationConfigure
@@ -32,14 +32,14 @@ class JsonOutputRenderer(OutputRenderer):
     def requires_structure(self) -> bool:
         return True
 
-    def validate_segment(self, segment: int) -> None:
+    def validate_segment(self, segment: Segment) -> None:
         """Reject segmented JSON before source I/O."""
         super().validate_segment(segment)
-        if segment > 0:
+        if segment is not Segment.NONE:
             raise ValueError("JSON output does not support segmented output.")
 
     def render(
-        self, extracted: list[tuple[ExtractionResult, str]], segment: int, partition_prefix: str,
+        self, extracted: list[tuple[ExtractionResult, str]], segment: Segment, partition_prefix: str,
     ) -> tuple[str, list[PartitionDocument]]:
         """Serialize the selected files and their resolved relations."""
         files = [self._file(result, path.replace(os.sep, "/")) for result, path in extracted]

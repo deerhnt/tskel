@@ -24,8 +24,9 @@ from typing import NoReturn, TextIO
 
 from .configuration import (
     DEFAULT_JSON_LEVEL, DEFAULT_OUTPUT_FILE, JSON_LEVELS, OUTPUT_EXTENSIONS,
-    CliOverrides, ConfigurationLoader, GeneratorConfig,
+    CliOverrides, ConfigurationLoader, GeneratorConfig, Segment,
 )
+from .configuration.models import normalize_segment
 from .language_handlers import STYLE_NAMES
 
 
@@ -42,6 +43,13 @@ def _parse_bool(value: str) -> bool:
     if normalized in _FALSE_VALUES:
         return False
     raise argparse.ArgumentTypeError(f"invalid truth value {value!r}")
+
+
+def _parse_segment(value: str) -> Segment:
+    try:
+        return normalize_segment(value, allow_numeric_strings=True)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected an integer from 0 to 5 or 'file'") from error
 
 
 class CliHelpRequested(Exception):
@@ -121,11 +129,11 @@ class ArgumentParserBuilder:
         parser.add_argument(
             "--segment",
             nargs="?",
-            const=1,
-            type=int,
-            choices=range(6),
-            metavar="N",
-            help="Segment output by directory depth (0-5; bare selects 1). Enables default file output if needed.",
+            const=Segment.DEPTH_1,
+            type=_parse_segment,
+            metavar="N|file",
+            help=("Split output by maximum directory depth (0-5; bare selects 1) or by source file. "
+                  "Enables default file output if needed."),
         )
 
     def _add_language_arguments(self, parser: argparse.ArgumentParser) -> None:

@@ -1,6 +1,6 @@
 include TESTING.md tskel.yaml
 recursive-include docs *.md
-include docs/assets/tskel_logo.png
+include docs/assets/*.png
 recursive-include examples *.gitignore *.java *.js *.json *.md *.php *.py *.ts *.yaml
 recursive-include skills *.md
 # The complete suite and development notes live in the checkout.

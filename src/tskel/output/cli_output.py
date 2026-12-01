@@ -3,7 +3,7 @@
 import os
 import sys
 
-from ..configuration import GeneratorConfig
+from ..configuration import GeneratorConfig, Segment
 from .generation_result import GenerationResult
 from .report import CliReportFormatter, FileWriter
 
@@ -41,7 +41,7 @@ class CliOutput:
         else:
             out_path = os.path.abspath(config.file)
             partition_directory = None
-            if config.segment > 0:
+            if config.segment is not Segment.NONE:
                 output_root = os.path.abspath(config.segment_dir)
                 output_file_count = self._write_partitions(generation, out_path, output_root)
                 partition_directory = output_root if generation.partitions else None

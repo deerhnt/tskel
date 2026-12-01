@@ -187,10 +187,10 @@ For caller-controlled segmentation and saving:
 
 ```python
 from pathlib import Path
-from tskel import create_generator
+from tskel import Segment, create_generator
 
 generation = create_generator().generate_with_report(
-    ['examples/basic/sample.py'], segment=1, partition_prefix='parts',
+    ['examples/basic/sample.py'], segment=Segment.DEPTH_1, partition_prefix='parts',
 )
 destination = Path('output/context')
 destination.mkdir(parents=True, exist_ok=True)
@@ -201,8 +201,10 @@ for partition in generation.partitions:
     path.write_text(partition.document, encoding='utf-8')
 ```
 
-This code explicitly writes files and overwrites matching destinations. Direct
-generation accepts `segment=0` through `5`, independent of CLI file-output mode.
+This code explicitly writes files and overwrites matching destinations. Use
+`Segment.NONE` for one document, `Segment.DEPTH_1` through `Segment.DEPTH_5`
+for directory grouping, or `Segment.FILE` for one partition per source file.
+Direct generation still accepts legacy values `0` through `5` and `'file'`.
 
 ## Reuse CLI options or load YAML explicitly
 
@@ -263,6 +265,22 @@ python examples/extends/output/save_partitions.py ./output/partitions
 The saving example creates files only under the explicit destination. Examples
 with built-in inputs locate them relative to their own files. Importing example
 modules performs no parsing, printing, or saving.
+
+For a short result you can inspect directly, run:
+
+```sh
+python examples/extends/analysis/extract_structure.py
+```
+
+This prints each class followed by a list of members extracted from the
+[Python fixture](../../examples/basic/sample.py):
+
+**Result:**
+
+```text
+Base ['calculate', '__init__']
+Calculator ['MAX_RETRIES', '__init__', 'repository', 'add', 'add2', 'multiply', '_reset']
+```
 
 ## Consume structured JSON
 

@@ -38,7 +38,7 @@ from .extraction.ast_walker import AstWalker
 from .integration.api import create_generator, generate_from_args
 from .arguments import CliHelpRequested, parse_configuration
 from .integration.extensions import OutputTransform, ExtractionTransform
-from .configuration import GeneratorConfig
+from .configuration import GeneratorConfig, Segment
 from .process.file_processor import FileProcessor
 from .extraction.structure_extractor import StructureExtractor
 from .models import FileStructure
@@ -57,6 +57,7 @@ __all__ = [
     'create_handler',
     'create_generator',
     'GeneratorConfig',
+    'Segment',
     'PartitionDocument',
     'StructureExtractor',
     'FileStructure',

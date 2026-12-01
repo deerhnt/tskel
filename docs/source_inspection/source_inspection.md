@@ -25,10 +25,10 @@ The `comment.scope` values select documentation attached to these declarations:
 | `all` | All supported documentation scopes. |
 
 For example, this disables documentation comments while retaining the tag
-settings from [examples/basic/tskel.yaml](../../examples/basic/tskel.yaml):
+settings from the checkout's default configuration:
 
 ```sh
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --comment=0 --style=simple
+tskel examples/basic/sample.py --comment=0
 ```
 
 The displayed document still contains this tag section excerpt:
@@ -51,15 +51,23 @@ or set `comment_tag.disable_lines: true` to keep the tags without line numbers.
 To include class documentation without method documentation, run:
 
 ```sh
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --comment_scope=class --quiet
+tskel examples/basic/sample.py --comment_scope=class
 ```
 
-The output includes this class comment (excerpt):
+**Result:**
 
 ```text
 # Simple calculator class.
 class Calculator:
   MAX_RETRIES: Final[int]
+
+  def __init__(self, repo: Repository, logger: Logger) -> None:
+
+  @property
+  def repository(self) -> Repository:
+
+  @staticmethod
+  def add(a: int, b: int) -> int:
 ```
 
 With `--comment=0`, that documentation comment is omitted; the independent
@@ -133,6 +141,28 @@ export class Repo:
 [Repo References]
 client.js
 typed-client.ts: TypedClient.constructor, TypedClient.setRepo, handleTyped
+```
+
+The same run shows an import and a typed instance call in the TypeScript file:
+
+**Result:**
+
+```text
+## typed-client.ts
+
+import {Repo} from "./repo.js";
+
+class Validator:
+ [public] check(order: string)
+
+
+export class TypedClient:
+ constructor(repo: Repo)
+
+ [public] setRepo(repo: Repo)
+
+ [public] run(order: string, validator: Validator)
+ call validator.check
 ```
 
 See the [relation example guide](../../examples/relations/README.md)

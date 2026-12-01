@@ -44,7 +44,7 @@ class ConfigurationLoader:
         if "file" in values:
             config.file = validation.require_file(values["file"])
         if "segment" in values:
-            config.segment = validation.require_segment("segment", values["segment"])
+            config.segment = validation.require_segment_depth(values["segment"])
         if "segment_dir" in values:
             config.segment_dir = validation.require_string("segment_dir", values["segment_dir"])
 
@@ -107,7 +107,7 @@ class ConfigurationLoader:
         if overrides.file is not None:
             config.file = "" if overrides.file in {"1", "true"} else overrides.file
         if overrides.segment is not None:
-            config.segment = validation.require_segment("segment", overrides.segment)
+            config.segment = overrides.segment
             if config.file is None:
                 config.file = ""
                 config.file_auto_enabled = True

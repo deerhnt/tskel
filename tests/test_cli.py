@@ -1589,13 +1589,15 @@ class TestTskelCli(unittest.TestCase):
             self.assertTrue((output_root / 'abc1' / 'abc1b.txt').is_file())
             self.assertTrue((output_root / 'abc2' / 'abc2a.txt').is_file())
             self.assertFalse((output_root / 'custom.md').exists())
-            self.assertFalse((output_root / 'abc1.txt').exists())
+            shallow_document = (output_root / 'abc1.txt').read_text(encoding='utf-8')
             root_document = (output_root / '_root.txt').read_text(encoding='utf-8')
             self.assertIn('## root.py', root_document)
-            self.assertIn("## abc1/direct.py", root_document)
+            self.assertNotIn("## abc1/direct.py", root_document)
+            self.assertIn("## abc1/direct.py", shallow_document)
             self.assertNotIn('## root.py', index)
             self.assertNotIn('class ', index)
-            self.assertIn('[_root.txt](../generated/_root.txt)\n  Root, Direct', index)
+            self.assertIn('[_root.txt](../generated/_root.txt)\n  Root', index)
+            self.assertIn('[abc1.txt](../generated/abc1.txt)\n  Direct', index)
             self.assertIn('[abc1a.txt](../generated/abc1/abc1a.txt)\n  First, Second', index)
             self.assertIn('[abc1b.txt](../generated/abc1/abc1b.txt)\n  Third', index)
             self.assertIn('[abc2a.txt](../generated/abc2/abc2a.txt)\n  Fourth', index)
@@ -1734,6 +1736,7 @@ class TestTskelCli(unittest.TestCase):
     def test_segment_rejects_path_collisions_before_writing(self):
         cases = [
             (1, ('alpha',)),
+            (2, ('alpha',)),
             (2, ('alpha.txt', 'beta')),
             (1, ('_root',)),
             (2, ('_root.txt', 'beta')),

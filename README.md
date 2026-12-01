@@ -29,15 +29,16 @@ Use tskel to review declarations, signatures, and selected source evidence.
 - **Inspect selected source content:** Include documentation comments, TODO
   tags, and custom regex matches.
 - **Split large results:** Write an index and separate outlines grouped by
-  directory with `--file --segment=1`.
+  directory with `--segment=1` or by source file with `--segment=file`.
 
 ## Installation
 
-Install from the project directory in a Git checkout or extracted source archive.
-Python **3.10 or later** is required.
+Install tskel with pip. Python **3.10 or later** is required.
 
 ```sh
-python -m pip install .
+pip install tskel
+# Or: pip3 install tskel
+
 tskel --help
 ```
 
@@ -61,14 +62,33 @@ and [package configuration](https://github.com/deerhnt/tskel/blob/master/pyproje
 
 ### From source code to an outline
 
-From the project directory, generate an outline for the sample class.
+From the project directory, generate an outline for the sample Python file.
 
 ```sh
-tskel examples/styles/repo.py
+tskel examples/basic/sample.py
 ```
 
-The outline retains declarations, types, and documentation comments.
-See the [output from this command](https://github.com/deerhnt/tskel/blob/master/README.md#display-output-without---file) below.
+**Result:**
+
+```text
+class Calculator:
+  const MAX_RETRIES: Final[int]
+
+  __init__(self, repo: Repository, logger: Logger) -> None
+
+  [property] repository(self) -> Repository
+
+  [public, static] add(a: int, b: int) -> int
+
+  [public, classmethod] add2(cls, a: int, b: int) -> int
+
+  [public] multiply(self, a: int, b: int) -> int
+
+  [protected] _reset(self) -> None
+```
+
+The outline retains declarations, types, and visibility without showing method
+bodies. This command omits documentation comments to focus on signatures.
 
 ## Examples
 
@@ -134,7 +154,7 @@ See the [output formats guide](https://github.com/deerhnt/tskel/blob/master/docs
 | `--json_level=LEVEL` | Choose JSON detail from 1 to 5 (default 5). Also accepts `--json-level`. [JSON detail levels](https://github.com/deerhnt/tskel/blob/master/docs/reports/json_format.md#detail-levels) |
 | `--format=FORMAT` | Choose text, JSON, PlantUML, or Mermaid. See [output examples](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#choose-a-format-and-style) and [JSON outlines](https://github.com/deerhnt/tskel/blob/master/docs/reports/json_format.md). |
 | `--file[=FILE]` | Save to the format's default filename or a specified file. See [save output](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#save-output). |
-| `--segment[=N]` | Split text or diagram file output by directory depth. See [segmented output and its index](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#split-a-large-result). |
+| `--segment[=MODE]` | Split saved text or diagrams by maximum directory depth (`0`–`5`) or by source file (`file`). Bare `--segment` selects `1`; `0` keeps one document. See [segmented output](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#split-a-large-result). |
 | `--quiet` | Hide normal command messages and write summaries. See [quiet mode](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#hide-command-messages). |
 | `--color` | Color text outlines on stdout and dim comments. See the [usage example](https://github.com/deerhnt/tskel/blob/master/README.md#display-a-colored-outline) and [terminal colors](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#terminal-colors). |
 | `--style=STYLE` | Choose signature layout, such as `auto`, `simple`, or `python`. See [style examples](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#choose-a-format-and-style). |
@@ -142,6 +162,8 @@ See the [output formats guide](https://github.com/deerhnt/tskel/blob/master/docs
 ### Display output without --file
 
 `tskel examples/styles/repo.py` displays the outline on stdout.
+
+**Result:**
 
 ```text
 ## repo.py
@@ -159,6 +181,8 @@ class Repo:
 
 The operation summary goes to stderr and no file is created.
 
+**Result:**
+
 ```text
 Completed generating the code outline.
 
@@ -175,10 +199,12 @@ See [output streams and exit status](https://github.com/deerhnt/tskel/blob/maste
 Add `--color` to highlight a text outline in the terminal:
 
 ```sh
-tskel examples/styles/repo.py --color
+tskel examples/styles/repo.py --color --quiet
 ```
 
-Headings, declarations, and comments are highlighted in different styles.
+![Colored terminal outline of Repo, showing its constant, constructor, static method, and comments](docs/assets/terminal-outline.png)
+
+Headings, declarations, and comments use different colors. `--quiet` hides the completion summary.
 See [terminal colors](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#terminal-colors) for the palette
 and behavior when redirecting output.
 
@@ -199,24 +225,40 @@ destination summaries, and overwrite behavior.
 
 ## Segmented output
 
+Group outlines by directory, up to two levels deep:
+
 ```sh
-tskel examples --format=text --file --segment=1
+tskel examples --format=text --segment=2
 ```
 
-The command groups files by the first directory level under `examples/`.
-The output includes these paths.
+Files in shallower directories keep their own groups. Only files directly
+under the source base go into `_root.txt`.
+
+**Result:**
 
 ```text
-.tskel.txt          # Index with links and class names
+.tskel.txt               # Index with links and class names
 .tskel/
-  basic.txt        # Outline for examples/basic/
-  styles.txt       # Outline for examples/styles/
+  basic.txt              # Outline for examples/basic/
+  extends/
+    analysis.txt         # Outline for examples/extends/analysis/
+  styles.txt             # Outline for examples/styles/
 ```
 
-The index lists `Repo` under the link to `.tskel/styles.txt`. Follow the link
-to read the declarations from that directory.
+To write one outline per **source file** instead, run:
 
-Text, PlantUML, and Mermaid support segmentation.
+```sh
+tskel examples --format=text --segment=file
+```
+
+This keeps each source's relative directory and appends the output extension
+to its full filename. For example, `examples/basic/sample.py` becomes
+`.tskel/basic/sample.py.txt`.
+
+Both commands write the default `.tskel.txt` index without `--file`. Add
+`--file=index.txt` to choose another index name.
+
+Text, PlantUML, and Mermaid support segmentation; JSON does not.
 See the [segmentation guide](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#split-a-large-result) for depth settings and YAML configuration.
 
 ## HTML reports
@@ -234,6 +276,10 @@ Convert a saved JSON document and choose an output filename and report title:
 ```sh
 tskel-report outline.json --output=source-report.html --title="My project"
 ```
+
+For example, the **Find results** tab shows matched source lines grouped by file:
+
+![Find results tab with audit markers, a debug call, and shared token matches](docs/assets/tskel-html-find-results.png)
 
 See the [HTML report guide](https://github.com/deerhnt/tskel/blob/master/docs/reports/html_reports.md) for input,
 output, and browser requirements.

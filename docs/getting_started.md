@@ -6,12 +6,11 @@ Generate your first outline, select sample files, and save the output.
 
 ## Installation
 
-Install tskel from a checkout, source archive, or release wheel.
+Install tskel from the Python package index.
 
 Python **3.10 is the minimum supported version** (`requires-python = ">=3.10"`).
 Python 3.9 and earlier are not supported. Grammar wheels must be available for your
 Python version and platform; otherwise pip may need native build tools.
-Run from the **tskel project directory** in a checkout or extracted source archive.
 
 **Normal installation (a virtual environment is recommended):**
 ```sh
@@ -27,11 +26,13 @@ Activate the virtual environment using the command for your shell.
 | bash or zsh (Linux or macOS) | `source .venv/bin/activate` |
 
 ```sh
-python -m pip install .
+pip install tskel
+# Or: pip3 install tskel
+
 tskel --help
 ```
 
-**Local development (editable):**
+**Local development (editable):** Run from the tskel project directory in a checkout or extracted source archive.
 ```sh
 python -m pip install -e ".[test]"
 ```
@@ -74,17 +75,17 @@ syntax checks need separate tools; see [diagram validation](../TESTING.md#output
 Run tskel on the included [Python sample](../examples/basic/sample.py):
 
 ```sh
-tskel examples/basic/sample.py --config=examples/basic/tskel.yaml --comment=0 --style=simple
+tskel examples/basic/sample.py
 ```
 
-The selected [configuration](../examples/basic/tskel.yaml) sends the operation summary
-to **stderr** and the generated document to **stdout**. The stderr block is:
+The operation summary goes to **stderr** and the generated document goes to
+**stdout**. The stderr block is:
 
 ```text
 Completed generating the code outline.
 
 Format: text
-Style: simple
+Style: auto
 Source files: 1 files / 2.03 KB
 Source path: examples/basic/sample.py
 ```
@@ -97,30 +98,37 @@ of the document includes:
 
 ```text
 class Calculator:
-  const MAX_RETRIES: Final[int]
+  MAX_RETRIES: Final[int]
 
-  __init__(self, repo: Repository, logger: Logger) -> None
+  def __init__(self, repo: Repository, logger: Logger) -> None:
 
-  [property] repository(self) -> Repository
+  # Return the configured repository.
+  @property
+  def repository(self) -> Repository:
 
-  [public, static] add(a: int, b: int) -> int
+  # Add two numbers.
+  @staticmethod
+  def add(a: int, b: int) -> int:
 
-  [public, classmethod] add2(cls, a: int, b: int) -> int
+  # Add two numbers.
+  @classmethod
+  def add2(cls, a: int, b: int) -> int:
 
-  [public] multiply(self, a: int, b: int) -> int
+  # Multiply two numbers.
+  def multiply(self, a: int, b: int) -> int:
 
-  [protected] _reset(self) -> None
+  # Reset internal state.
+  def _reset(self) -> None:
 ```
 
 The complete document on stdout also includes file headings, other declarations,
 and comment tags. No operation summary or extra summary/body separator is added
-to stdout. `--comment=0` disables documentation
-comments; built-in tags are configured separately.
+to stdout. Documentation comments and built-in tags are configured separately.
 
 Without a configuration file or explicit `--segment`, display is the default.
 tskel automatically loads `tskel.yaml` from the working directory when present. This checkout's
 [tskel.yaml](../tskel.yaml) lists application defaults, including `file: false`
-for display. The command above selects the sample configuration explicitly.
+for display.
 See [Configuration](configuration/configuration.md) for
 precedence and [Output Formats](reports/output_formats.md) for file output.
 
@@ -129,17 +137,31 @@ precedence and [Output Formats](reports/output_formats.md) for file output.
 To save a text outline split by directory, run:
 
 ```sh
-tskel examples --format=text --file --segment=1
+tskel examples --segment=1
 ```
 
-`--file` writes the default index `.tskel.txt`. `--segment=1` groups the
+`--segment=1` enables the default index `.tskel.txt` and groups the
 outlines by the first directory level under `.tskel/`. See [segmented output](reports/output_formats.md#split-a-large-result).
+
+Open a linked file to read its outline.
+
+**Result:**
+
+```text
+### Directory Index
+
+.tskel/
+
+- [basic.txt](.tskel/basic.txt)
+  RetryPolicy, Calculator, Basic, Calculator, Base,
+  Calculator, RetryPolicy
+```
 
 Select Python paths with `--glob`, retaining Gitignore. Quote the pattern so
 tskel receives it unchanged:
 
 ```sh
-tskel examples/styles --glob='*.py' --comment=0 --quiet
+tskel examples/styles --glob='*.py'
 ```
 
 The selected sample produces this outline:
@@ -147,6 +169,8 @@ The selected sample produces this outline:
 ```text
 ## repo.py
 
+# Python style example without executing application code.
+# Store a value.
 class Repo:
   LIMIT: int
 
@@ -156,8 +180,7 @@ class Repo:
   def label(value: int) -> str:
 ```
 
-The glob excludes the Java sample; `--comment=0` omits documentation comments,
-and `--quiet` hides status messages. The source file is unchanged.
+The glob excludes the Java sample. The source file is unchanged.
 
 For a colored text outline, add `--color`:
 
