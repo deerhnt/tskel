@@ -202,7 +202,7 @@ Add `--color` to highlight a text outline in the terminal:
 tskel examples/styles/repo.py --color --quiet
 ```
 
-![Colored terminal outline of Repo, showing its constant, constructor, static method, and comments](docs/assets/terminal-outline.png)
+![Colored terminal outline of Repo, showing its constant, constructor, static method, and comments](https://github.com/deerhnt/tskel/blob/master/docs/assets/terminal-outline.png)
 
 Headings, declarations, and comments use different colors. `--quiet` hides the completion summary.
 See [terminal colors](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#terminal-colors) for the palette
@@ -279,7 +279,7 @@ tskel-report outline.json --output=source-report.html --title="My project"
 
 For example, the **Find results** tab shows matched source lines grouped by file:
 
-![Find results tab with audit markers, a debug call, and shared token matches](docs/assets/tskel-html-find-results.png)
+![Find results tab with audit markers, a debug call, and shared token matches](https://github.com/deerhnt/tskel/blob/master/docs/assets/tskel-html-find-results.png)
 
 See the [HTML report guide](https://github.com/deerhnt/tskel/blob/master/docs/reports/html_reports.md) for input,
 output, and browser requirements.
