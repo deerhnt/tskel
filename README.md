@@ -1,5 +1,19 @@
 # tskel
 
+<div>
+
+<a href="https://github.com/deerhnt/tskel/actions/workflows/lint.yml"><img alt="GitHub Actions build status (Lint)" src="https://github.com/deerhnt/tskel/workflows/Lint/badge.svg"></a>
+<a href="https://codecov.io/gh/deerhnt/tskel"><img alt="Coverage" src="https://codecov.io/github/deerhnt/tskel/coverage.svg?branch=main"></a>
+<img alt="PyPI - Status" src="https://img.shields.io/pypi/status/tskel">
+<a href="https://github.com/deerhnt/tskel/blob/main/LICENSE.md"><img alt="License - MIT" src="https://img.shields.io/pypi/l/tskel.svg"></a>
+<a href="https://pypi.org/project/tskel/"><img alt="Newest PyPI version" src="https://img.shields.io/pypi/v/tskel.svg"></a>
+<a href="https://pypi.org/project/tskel/"><img alt="Number of PyPI downloads" src="https://img.shields.io/pypi/dm/tskel.svg"></a>
+<img alt="GitHub code size in bytes" src="https://img.shields.io/github/languages/code-size/deerhnt/tskel">
+<a href="https://pypi.org/project/tskel"><img alt="Supported Versions" src="https://img.shields.io/pypi/pyversions/tskel.svg"></a>
+<a href="https://deerhnt.github.io/" alt="tskel's documentation site"><img src="https://img.shields.io/badge/stable%20docs-github.io-brightgreen?style=flat&color=%2373DC8C&label=Docs"/></a>
+
+</div>
+
 ![tskel logo](https://raw.githubusercontent.com/deerhnt/tskel/master/docs/assets/tskel_logo.png)
 
 ## Overview
