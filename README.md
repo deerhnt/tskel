@@ -10,7 +10,7 @@
 <a href="https://pypi.org/project/tskel/"><img alt="Number of PyPI downloads" src="https://img.shields.io/pypi/dm/tskel.svg"></a>
 <img alt="GitHub code size in bytes" src="https://img.shields.io/github/languages/code-size/deerhnt/tskel">
 <a href="https://pypi.org/project/tskel"><img alt="Supported Versions" src="https://img.shields.io/pypi/pyversions/tskel.svg"></a>
-<a href="https://deerhnt.github.io/" alt="tskel's documentation site"><img src="https://img.shields.io/badge/stable%20docs-github.io-brightgreen?style=flat&color=%2373DC8C&label=Docs"/></a>
+<a href="https://tskel.deerh.workers.dev/"><img alt="tskel documentation" src="https://img.shields.io/badge/Docs-Website-73DC8C"></a>
 
 </div>
 
@@ -333,9 +333,10 @@ Use tskel from Python to inspect syntax trees, generate outlines, or customize e
 - [Python Integration](https://github.com/deerhnt/tskel/blob/master/docs/python/customize_python.md): native ASTs, analysis, generation, and examples.
 - [Extension Customization](https://github.com/deerhnt/tskel/blob/master/docs/python/customize_extensions.md): extension points and runnable programs.
 
-## Guides
+## Reference
 
-Browse the complete set of topic guides and examples in the [documentation index](https://github.com/deerhnt/tskel/blob/master/docs/README.md).
+- [Documentation Website](https://tskel.deerh.workers.dev/)
+- [Documentation Index on GitHub](https://github.com/deerhnt/tskel/blob/master/docs/README.md)
 
 ## Scope and limitations
 
