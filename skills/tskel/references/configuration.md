@@ -60,7 +60,6 @@ integers (`true`, `false`, `null`, `0`–`5`), never quoted strings for booleans
 | `json_level` | `--json_level`, `--json-level` | `5` | Integer `1`–`5` (`1`–`2` summary, `3`–`4` members/signatures, `5` full excerpts/tags/rules/relations). |
 | `style` | `--style` | `"auto"` | `"auto"`, `"simple"`, or a handler style name (`"python"`, `"java"`, `"typescript"`, ...). |
 | `file` | `--file[=FILE]` | `false` | `false` displays on stdout; `true` writes the format default; non-empty string sets output path. |
-| `quiet` | `--quiet` | `false` | Boolean suppressing stderr status messages and stdout file-write summaries. |
 | `segment` | `--segment[=MODE]` | `0` | Settings accept maximum directory depth `0`–`5`. The CLI also accepts `file` for one partition per source. |
 | `segment_dir` | — | `".tskel"` | Directory (cwd-relative) for partition files when `segment > 0`. |
 | `lang` | `--lang` | `null` | Extension selector such as `"py"`, `"js"`, `"php"`, `"tsx"`, or `null` for suffix detection. |
