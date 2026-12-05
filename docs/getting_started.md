@@ -9,8 +9,6 @@ Generate your first outline, select sample files, and save the output.
 Install tskel from the Python package index.
 
 Python **3.10 is the minimum supported version** (`requires-python = ">=3.10"`).
-Python 3.9 and earlier are not supported. Grammar wheels must be available for your
-Python version and platform; otherwise pip may need native build tools.
 
 **Normal installation (a virtual environment is recommended):**
 ```sh
@@ -43,6 +41,12 @@ The checkout and source archive include the guides, examples, and skills.
 Run the test suite from a Git checkout.
 The wheel provides the package and command-line tools. See
 [TESTING](../TESTING.md) for tests and release checks.
+
+### Platform requirements
+
+On **Linux**, **Windows**, and **macOS**, installation requires compatible builds of
+Tree-sitter and all 18 pinned grammar packages for your Python version,
+operating system, and CPU architecture.
 
 ### Requirements and dependencies
 

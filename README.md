@@ -65,12 +65,11 @@ environments, editable installs, and release wheels.
 | --- | --- |
 | Python | 3.10 or later |
 | Tree-sitter | 0.25.2 or later |
+| Platform | Platform: Linux, Windows, macOS |
 
 pip installs Tree-sitter and the 18 pinned grammar packages with tskel.
 
-The `test` and `release` extras provide development tools. See the
-[dependency details](https://github.com/deerhnt/tskel/blob/master/docs/getting_started.md#requirements-and-dependencies)
-and [package configuration](https://github.com/deerhnt/tskel/blob/master/pyproject.toml).
+The `test` and `release` extras provide development tools. See the [dependency details](https://github.com/deerhnt/tskel/blob/master/docs/getting_started.md#requirements-and-dependencies) and [package configuration](https://github.com/deerhnt/tskel/blob/master/pyproject.toml).
 
 ## Getting started
 
