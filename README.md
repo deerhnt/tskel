@@ -20,7 +20,7 @@
 
 tskel generates declaration outlines and class diagrams for code review and LLM context.
 
-It parses source files with tree-sitter without executing them. Output formats
+It parses source files with [tree-sitter](https://github.com/tree-sitter) without executing them. Output formats
 are text, JSON, PlantUML, and Mermaid.
 
 > The name `tskel` comes from "Tree-sitter Skeleton" and is pronounced "tee-ess-kel".
@@ -336,6 +336,7 @@ Use tskel from Python to inspect syntax trees, generate outlines, or customize e
 
 - [Documentation Website](https://tskel.deerh.workers.dev/)
 - [Documentation Index on GitHub](https://github.com/deerhnt/tskel/blob/master/docs/README.md)
+- [tree-sitter](https://github.com/tree-sitter)
 
 ## Scope and limitations
 
