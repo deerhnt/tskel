@@ -107,8 +107,8 @@ from tskel.cli import main
 from tskel.extensions import ExtractionTransform, OutputTransform
 from tskel.output.report import ReportBuilder
 from tskel.file_processor import SourcePathFilter
-assert SourcePathFilter(globs=["*.py"], filters=["^src/"]).is_relative_path_allowed("src/item.py")
-assert not SourcePathFilter(globs=["*.py"], filters=["^src/"]).is_relative_path_allowed("lib/item.py")
+assert SourcePathFilter(globs=["*.py"], disable_excludes_default=True).is_relative_path_allowed("src/item.py")
+assert not SourcePathFilter(globs=["*.py"], disable_excludes_default=True).is_relative_path_allowed("lib/item.js")
 from tskel import OutlineFormatter, OutputRenderer
 from tskel.renderers.text_output_renderer import TextOutputRenderer
 from tskel.renderers.json_output_renderer import JsonOutputRenderer

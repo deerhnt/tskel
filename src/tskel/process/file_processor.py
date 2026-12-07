@@ -10,6 +10,7 @@ from ..language_parser.parsed_source import parse_source
 from ..extraction.result import ExtractionResult
 from ..extraction.ast_walker import AstWalker
 from ..extraction.comment_extractor import CommentType
+from ..extraction.content_filter import ContentQuery
 from ..language_handlers import LanguageHandler
 from ..language_parser.source_nodes import SourceNodeSearch
 from ..relation.relation_extractor import RelationExtractor
@@ -44,6 +45,7 @@ class FileProcessor:
         relation_extractor: RelationExtractor | None = None,
         structure_extractor: StructureExtractor | None = None,
         extraction_transform: ExtractionTransform | None = None,
+        content_filters: tuple[ContentQuery, ...] = (),
     ) -> None:
         self._handler = handler
         self._analyzer = SourceAnalyzer(
@@ -61,6 +63,7 @@ class FileProcessor:
             relation_extractor=relation_extractor,
             structure_extractor=structure_extractor,
             extraction_transform=extraction_transform,
+            content_filters=content_filters,
         )
 
     def process(self, path: str) -> ExtractionResult:

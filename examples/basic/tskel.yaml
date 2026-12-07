@@ -13,10 +13,8 @@ comment_tag:
   enable: true
   disable_lines: false
 
-# Optional wildcard inclusion runs before the sample regex filter.
+# Optional wildcard inclusion.
 globs: []
-filters:
-  - 'sample\.(py|js|php|java|ts)$'
 
 excludes:
   - 'generated|vendor'

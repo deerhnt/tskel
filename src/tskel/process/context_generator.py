@@ -39,7 +39,6 @@ class ContextGenerator:
         collector: FileCollector | None = None,
         file_processor_factory: Callable[[LanguageHandler, set[CommentType]], FileProcessor] | None = None,
         comment_types: set[CommentType] | None = None,
-        filters: list[str] | None = None,
         disable_excludes_default: bool = False,
         selected_lang: str | None = None,
         relation: RelationConfigure | None = None,
@@ -86,7 +85,6 @@ class ContextGenerator:
                 discovery_handlers,
                 exclude_regex=exclude_regex,
                 disable_gitignore=disable_gitignore,
-                filters=filters,
                 globs=globs,
                 disable_excludes_default=disable_excludes_default,
             )
@@ -154,7 +152,8 @@ class ContextGenerator:
     def _prepare_sources(self, paths: list[str]) -> list[tuple[ExtractionResult, str]]:
         """Discover selected sources and extract each file once using a common root."""
         files = self._collector.collect(paths)
-        return self._extract_files(files, self._source_base_path(paths))
+        extracted = self._extract_files(files, self._source_base_path(paths))
+        return [(result, path) for result, path in extracted if result.content_matches]
 
     def _transform_output(self, output: str) -> str:
         """Apply the caller's optional policy once to one rendered output."""

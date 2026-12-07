@@ -191,28 +191,3 @@ class TestSegmentConfiguration(unittest.TestCase):
                         ConfigurationLoader().load(CliOverrides(config=str(config_path)))
 
 
-class TestFiltersConfiguration(unittest.TestCase):
-    def test_loads_filters_from_yaml(self):
-        with TemporaryDirectory() as temp_dir:
-            config_path = Path(temp_dir) / 'config.yaml'
-            config_path.write_text(yaml.safe_dump({
-                'filters': [r'\.(py|js)$', r'\.(php|ts)$'],
-            }), encoding='utf-8')
-
-            config = ConfigurationLoader().load(CliOverrides(config=str(config_path)))
-
-        self.assertEqual(
-            config.filters,
-            [r'\.(py|js)$', r'\.(php|ts)$'],
-        )
-
-    def test_appends_cli_filters_after_yaml_filters(self):
-        with TemporaryDirectory() as temp_dir:
-            config_path = Path(temp_dir) / 'config.yaml'
-            config_path.write_text(yaml.safe_dump({'filters': ['yaml']}), encoding='utf-8')
-
-            config = ConfigurationLoader().load(
-                CliOverrides(config=str(config_path), filters=['cli-first', 'cli-second'])
-            )
-
-        self.assertEqual(config.filters, ['yaml', 'cli-first', 'cli-second'])

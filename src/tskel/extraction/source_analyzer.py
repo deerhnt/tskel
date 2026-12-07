@@ -13,6 +13,7 @@ from ..relation.relation_models import RelationConfigure, RelationFact
 from ..language_parser.parsed_source import ParsedSource, parse_source
 from ..language_parser.source_nodes import SourceLineReader, SourceNodeSearch
 from .result import ExtractionResult
+from .content_filter import ContentFilter, ContentQuery
 from .structure_extractor import StructureExtractor
 from ..models import FileStructure
 
@@ -36,9 +37,11 @@ class SourceAnalyzer:
         relation_extractor: RelationExtractor | None = None,
         structure_extractor: StructureExtractor | None = None,
         extraction_transform: ExtractionTransform | None = None,
+        content_filters: tuple[ContentQuery, ...] = (),
     ) -> None:
         self._handler = handler
         self._extraction_transform = extraction_transform
+        self._content_filter = ContentFilter(handler, content_filters)
         self._walker = (
             walker
             if walker is not None
@@ -110,6 +113,7 @@ class SourceAnalyzer:
             structure_spans = walk_result.spans
             line_kinds = walk_result.line_kinds
             class_names = walk_result.class_names
+        content_matches = self._content_filter.matches(tree.root_node, source)
         result = ExtractionResult(
             file_name=os.path.basename(source_name),
             structure_lines=structure_lines,
@@ -117,6 +121,7 @@ class SourceAnalyzer:
             is_entry=self._handler.detect_entry_point(source),
             class_names=class_names,
             size_bytes=len(source),
+            content_matches=content_matches,
             find_results=find_results,
             relation_facts=relation_facts,
             structure_spans=structure_spans,
@@ -125,5 +130,6 @@ class SourceAnalyzer:
             comment_tag_matches=self._annotator.get_matches(),
         )
         if self._extraction_transform is not None:
-            return self._extraction_transform.transform(parsed, result)
+            result = self._extraction_transform.transform(parsed, result)
+        result.content_matches = content_matches
         return result

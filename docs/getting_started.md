@@ -197,7 +197,6 @@ including when stdout is redirected. File content and non-text formats remain
 plain. There is no YAML color setting. See
 [Terminal colors](reports/output_formats.md#terminal-colors) for the palette and boundaries.
 
-You can add `--filter` to narrow the glob results with regex. See
 [path selection](configuration/configuration.md#glob-and-regex-selection) for details.
 
 More runnable inputs are in [basic language examples](../examples/basic/), [style examples](../examples/styles/),

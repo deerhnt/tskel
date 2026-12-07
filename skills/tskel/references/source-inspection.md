@@ -121,7 +121,7 @@ relation:
   `class.references` default to `true`, while `class.call_instance` and
   `class.call_static` default to `false`.
 - Relations are resolved only from the **selected** source files without
-  unknown-target placeholders; narrowing `paths`/`globs`/`filters` can omit
+  unknown-target placeholders; narrowing `paths`/`globs` can omit
   cross-file links whose target file was excluded.
 - In JSON output, `relations` (and `exports`, which does not require
   `relation.enable`) appear only at `json_level: 5`.

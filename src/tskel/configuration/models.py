@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 
 from ..extraction.comment_extractor import CommentType
+from ..extraction.content_filter import ContentQuery
 from ..extraction.find_rules import FindRule
 from ..relation.relation_models import RelationConfigure
 
@@ -57,7 +58,6 @@ class CliOverrides:
     enable_comment: bool | None = None
     comment_scope: list[str] | None = None
     excludes: list[str] | None = None
-    filters: list[str] | None = None
     disable_gitignore: bool | None = None
     lang: str | None = None
     public_only: bool | None = None
@@ -66,6 +66,7 @@ class CliOverrides:
     quiet: bool | None = None
     color: bool | None = None
     globs: list[str] | None = None
+    content_filters: tuple[ContentQuery, ...] = ()
     json_compact: bool = False
     json_level: int | None = None
 
@@ -79,7 +80,6 @@ class GeneratorConfig:
     enable_comment: bool = True
     comment_scope: set[CommentType] = field(default_factory=lambda: {CommentType.ALL})
     excludes: list[str] = field(default_factory=list)
-    filters: list[str] = field(default_factory=list)
     disable_gitignore: bool = False
     disable_excludes_default: bool = False
     public_only: bool = False
@@ -93,6 +93,7 @@ class GeneratorConfig:
     quiet: bool = False
     color: bool = False
     globs: list[str] = field(default_factory=list)
+    content_filters: tuple[ContentQuery, ...] = ()
     file_auto_enabled: bool = field(default=False, init=False)
     json_compact: bool = False
     json_level: int = DEFAULT_JSON_LEVEL

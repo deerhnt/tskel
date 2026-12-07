@@ -20,8 +20,10 @@ Usage examples:
 """
 
 import argparse
+import re
 from typing import NoReturn, TextIO
 
+from .extraction.content_filter import ContentQuery, parse_filter_query, parse_regexp_query
 from .configuration import (
     DEFAULT_JSON_LEVEL, DEFAULT_OUTPUT_FILE, JSON_LEVELS, OUTPUT_EXTENSIONS,
     CliOverrides, ConfigurationLoader, GeneratorConfig, Segment,
@@ -50,6 +52,20 @@ def _parse_segment(value: str) -> Segment:
         return normalize_segment(value, allow_numeric_strings=True)
     except ValueError as error:
         raise argparse.ArgumentTypeError("expected an integer from 0 to 5 or 'file'") from error
+
+
+def _parse_filter(value: str) -> ContentQuery:
+    try:
+        return parse_filter_query(value)
+    except (ValueError, re.error) as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
+def _parse_regexp(value: str) -> ContentQuery:
+    try:
+        return parse_regexp_query(value)
+    except (ValueError, re.error) as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
 
 
 class CliHelpRequested(Exception):
@@ -196,14 +212,24 @@ class ArgumentParserBuilder:
             metavar="PATTERN",
             action="append",
             dest="globs",
-            help="Include relative paths matching a quoted wildcard before regex filters. Repeat for OR; * matches /.",
+            help="Include relative paths matching a quoted wildcard before exclusions. Repeat for OR; * matches /.",
         )
         parser.add_argument(
             "--filter",
-            metavar="PATTERN",
+            metavar="TEXT|/REGEX/[i]",
             action="append",
-            dest="filters",
-            help="Regex pattern to include files by path after --glob. Repeat for OR; both groups must match.",
+            dest="content_filters",
+            type=_parse_filter,
+            help="Keep files whose class/method/global-function names or comments match text or /regex/.",
+        )
+        parser.add_argument(
+            "--regexp",
+            "-e",
+            metavar="REGEX",
+            action="append",
+            dest="content_regexps",
+            type=_parse_regexp,
+            help="Keep files whose class/method/global-function names or comments match this regex.",
         )
 
 
@@ -242,8 +268,8 @@ def _load_configuration(args: argparse.Namespace) -> GeneratorConfig:
             enable_comment=args.enable_comment,
             comment_scope=args.comment_scope,
             excludes=args.excludes,
-            filters=args.filters,
             globs=args.globs,
+            content_filters=tuple((args.content_filters or []) + (args.content_regexps or [])),
             disable_gitignore=None if args.gitignore is None else not args.gitignore,
             lang=args.lang,
             public_only=args.public_only,

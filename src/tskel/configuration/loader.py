@@ -1,7 +1,9 @@
 """Build effective configuration in default, file, and CLI order."""
 
 from pathlib import Path
+import re
 
+from ..extraction.content_filter import ContentQuery, parse_filter_query, parse_regexp_query
 from . import validation
 from .models import CliOverrides, GeneratorConfig, default_output_file
 from .settings_file import read_settings_file
@@ -54,8 +56,9 @@ class ConfigurationLoader:
             config.excludes = validation.require_string_list("excludes", values["excludes"])
         if "globs" in values:
             config.globs = validation.require_string_list("globs", values["globs"])
-        if "filters" in values:
-            config.filters = validation.require_string_list("filters", values["filters"])
+        filters = validation.require_string_list("filters", values["filters"]) if "filters" in values else []
+        regexps = validation.require_string_list("regexps", values["regexps"]) if "regexps" in values else []
+        config.content_filters = self._parse_content_filters(filters, regexps)
         if "disable_gitignore" in values:
             config.disable_gitignore = validation.require_bool("disable_gitignore", values["disable_gitignore"])
         if "disable_excludes_default" in values:
@@ -121,11 +124,21 @@ class ConfigurationLoader:
             config.excludes.extend(overrides.excludes)
         if overrides.globs is not None:
             config.globs.extend(validation.require_string_list("globs", overrides.globs))
-        if overrides.filters is not None:
-            config.filters.extend(overrides.filters)
+        if overrides.content_filters:
+            config.content_filters += overrides.content_filters
         if overrides.disable_gitignore is not None:
             config.disable_gitignore = overrides.disable_gitignore
         if overrides.lang is not None:
             config.lang = overrides.lang
         if overrides.public_only is not None:
             config.public_only = overrides.public_only
+
+    def _parse_content_filters(
+        self, filters: list[str], regexps: list[str]
+    ) -> tuple[ContentQuery, ...]:
+        try:
+            return tuple(parse_filter_query(value) for value in filters) + tuple(
+                parse_regexp_query(value) for value in regexps
+            )
+        except (ValueError, re.error) as error:
+            raise validation.ConfigurationError(f"Invalid content filter: {error}") from error

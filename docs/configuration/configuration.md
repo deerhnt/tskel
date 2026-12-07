@@ -19,8 +19,8 @@ output base and must share a filesystem root.
 Use `--config=FILE` to select YAML explicitly. Otherwise, tskel loads
 `tskel.yaml` in the current working directory if it exists. Relative source and
 output paths start from the working directory, not the YAML file's directory.
-CLI values override YAML; glob, filter, and exclusion patterns are appended to their
-YAML lists. Unknown YAML keys are errors.
+CLI values override YAML; repeatable glob, exclusion, filter, and regexp
+patterns are appended after their YAML lists. Unknown YAML keys are errors.
 
 An explicit `--config=settings.json` also accepts a JSON object through the same
 YAML loader. JSON files are not automatically discovered. JSON configuration is
@@ -69,11 +69,12 @@ and lists such as `["src", "tests"]` where a list is required.
 | `comment.scope` | `--comment_scope` | `[all]` | `[class, method]` selects class and method documentation. CLI scopes can be repeated or comma-separated. |
 | `comment_tag.enable` | YAML only | `true` | `false` hides the built-in comment-tag section. |
 | `comment_tag.disable_lines` | YAML only | `false` | `true` retains tags without `L<number> -` prefixes. |
-| `globs` | `--glob` | `[]` | `globs: ['*.py']` selects wildcard-matching paths before regex filtering. Repeat CLI patterns for OR. |
-| `filters` | `--filter` | `[]` | `filters: ['\.py$']` includes matching paths; non-empty filters take precedence over exclusions. |
-| `excludes` | `--exclude` | `[]` | `excludes: ['generated/']` excludes matching paths when filters are empty. |
+| `globs` | `--glob` | `[]` | `globs: ['*.py']` selects wildcard-matching paths. Repeat CLI patterns for OR. |
+| `excludes` | `--exclude` | `[]` | `excludes: ['generated/']` excludes matching paths. |
+| `filters` | `--filter` (appends) | `[]` | Plain or slash-delimited class, method, global function, and comment content queries. |
+| `regexps` | `--regexp`, `-e` (append) | `[]` | Complete Python regex content queries. See [content filters](content_filter.md). |
 | `disable_gitignore` | `--gitignore[=BOOL]` (inverted) | `false` | `true` disables Gitignore filtering; CLI `--gitignore=0` does the same. |
-| `disable_excludes_default` | YAML only | `false` | `true` disables built-in exclusions; configured exclusions still apply when filters are empty. |
+| `disable_excludes_default` | YAML only | `false` | `true` disables built-in exclusions; configured exclusions still apply. |
 | `find_rules` | YAML only | `[]` | Add named regex searches. See [Find Rules](../source_inspection/find_rules.md#rule-settings) for all rule fields. |
 | `relation` | YAML only | disabled | Enable import and class evidence. See [relation settings](../source_inspection/source_inspection.md#relations). |
 
@@ -118,15 +119,10 @@ separate output per source, such as `.tskel/basic/sample.py.txt`.
 This filters the [style examples](../../examples/styles/README.md) to Python:
 
 ```sh
-tskel --config=examples/styles/settings.yaml --filter='\.py$'
+tskel --config=examples/styles/settings.yaml --glob='*.py'
 ```
 
 The stderr status reports one source file and the stdout document has `## repo.py`.
-Alternatively, with an empty filter list, exclude the Java sample:
-
-```sh
-tskel --config=examples/styles/settings.yaml --exclude='repo\.java$'
-```
 
 This also selects only `repo.py`. See [Output Formats](../reports/output_formats.md#split-a-large-result)
 for a complete segmentation configuration and resulting file paths.
@@ -196,7 +192,7 @@ exclusion rule; a leading `!` is literal.
 
 ```sh
 tskel examples/styles --glob='*.py'
-tskel . --glob='*.py' --glob='*.js' --filter='^src/'
+tskel . --glob='src/*.py' --glob='src/*.js'
 ```
 
 For the first command, the displayed outline starts with `## repo.py` and
@@ -205,20 +201,17 @@ only matching Python or JavaScript paths under `src/`.
 
 | Selection settings | Accepted files before Gitignore |
 | --- | --- |
-| No glob or regex inclusion | Files allowed by default and configured exclusions. |
-| Globs only | Any glob matches, and exclusions allow the file. |
-| Regex filters only | Any regex matches; exclusions are bypassed as usual. |
-| Both | Any glob AND any regex match; regex inclusion still bypasses exclusions. |
+| No glob | Files allowed by default and configured exclusions. |
+| Globs | Any glob matches, and exclusions allow the file. |
 
-Glob rejection happens before the file's regex and Gitignore checks. Directories
+Glob rejection happens before the file's exclusion and Gitignore checks. Directories
 are not rejected for failing a filename glob; current exclusion/Gitignore pruning
-still applies. Glob and regex inclusion cannot override Gitignore. Explicit file
+still applies. Glob selection cannot override Gitignore. Explicit file
 inputs retain their existing Gitignore bypass and match against their basename.
 
 YAML `globs: ['*.py', '*.js']` supplies the same patterns. CLI `--glob` values
-append to that list, as filters and exclusions do. Empty lists impose no glob
-restriction. Nulls, scalar YAML values, non-string items, and empty strings are
-errors. Regex filters retain `re.search()` syntax and are not glob expressions.
+append to that list, as exclusions do. Empty lists impose no glob restriction.
+Nulls, scalar YAML values, non-string items, and empty strings are errors.
 See the [runnable style examples](../../examples/styles/README.md#select-source-paths).
 
 ## Languages
@@ -249,16 +242,18 @@ their recognized comments and custom searches can still be useful.
 
 Directory traversal honors root and nested `.gitignore` files by default. Use
 `--gitignore=0` to disable Gitignore filtering. Explicit file inputs do
-not use Gitignore rules. When no inclusion filters are set, built-in exclusions
-apply unless YAML sets `disable_excludes_default: true`.
+not use Gitignore rules. Built-in exclusions apply unless YAML sets
+`disable_excludes_default: true`.
 
-`--filter` and `--exclude` accept repeatable Python regular expressions matched
-against paths relative to each input root, using `/`. Non-empty filters include
-files matching any filter and take precedence over exclusions; Gitignore still
-applies independently. A single file uses its parent as the matching root.
-For example, using the style settings above, `--filter='\.py$'` selects Python
-files. If YAML already supplies filters, CLI filters are added rather than
-replacing them.
+`--exclude` accepts repeatable Python regular expressions matched against paths
+relative to each input root, using `/`. Gitignore still applies independently.
+A single file uses its parent as the matching root.
+
+YAML `filters` and `regexps`, plus repeatable `--filter`, `--regexp`, and `-e`
+values, run after path selection and keep files with matching class, method,
+global function, or comment text. YAML values run first conceptually; CLI values
+are appended, and all values combine with OR. See
+[Content filters](content_filter.md).
 
 Documentation comments are enabled by default. `--comment=0` disables
 them; `--comment=1` enables them. Use `--comment_scope=global,class` or

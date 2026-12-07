@@ -66,9 +66,9 @@ def _output_transform():
 # Request: Reuse CLI options directly -> preserve settings, YAML, and argument lists.
 def test_parse_configuration_reuses_cli_rules(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    (tmp_path / 'tskel.yaml').write_text('excludes: [vendor]\nfilters: [first]\ncomment: {enable: true}\n', encoding='utf-8')
+    (tmp_path / 'tskel.yaml').write_text('excludes: [vendor]\ncomment: {enable: true}\n', encoding='utf-8')
     args = ['src', '--lang', 'py', '--public-only', '--comment', 'false',
-            '--exclude', 'generated', '--filter', 'second', '--style', 'simple']
+            '--exclude', 'generated', '--style', 'simple']
     original = args.copy()
     config = _public('parse_configuration')(args)
     assert config.paths == ['src']
@@ -76,7 +76,6 @@ def test_parse_configuration_reuses_cli_rules(tmp_path, monkeypatch):
     assert config.public_only is True
     assert not config.enable_comment
     assert config.excludes == ['vendor', 'generated']
-    assert config.filters == ['first', 'second']
     assert config.style == 'simple'
     assert args == original
 

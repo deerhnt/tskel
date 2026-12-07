@@ -51,7 +51,7 @@ For constructor keywords, class responsibilities, and a runnable customization
 example, see [replace output rendering](customize_extensions.md#replace-output-rendering).
 
 `GeneratorConfig.globs` and direct `ContextGenerator(globs=...)` apply wildcard
-selection before regex filters. Both glob and regex groups must match when set.
+selection using glob patterns.
 `SourcePathFilter` in `tskel.process.file_collector` owns this policy; `*` also matches
 `/`. Supplied path filters or collectors own their selection behavior, so other
 constructor selection options are not applied around them.

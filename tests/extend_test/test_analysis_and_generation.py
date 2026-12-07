@@ -137,7 +137,6 @@ def test_generator_does_not_retain_mutable_config_lists(tmp_path):
     config = tskel.GeneratorConfig(enable_comment=False)
     generator = tskel.create_generator(config)
     config.excludes.append('source')
-    config.filters.append('never_match')
     config.comment_scope.clear()
     assert 'Repo' in generator.generate([str(path)])
 

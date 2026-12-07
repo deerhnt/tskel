@@ -28,14 +28,15 @@ loads an explicit settings file (YAML or JSON); otherwise `tskel` discovers only
 always resolve from the working directory, not the config file's directory.
 
 Positional `paths` replace configured `paths` (pass the narrowest paths covering
-the task). CLI `--glob`, `--filter`, and `--exclude` **append** to configured
+the task). CLI `--glob` and `--exclude` **append** to configured
 lists. Patterns match `/`‑separated paths relative to each input root:
 
 | Option | Use |
 | --- | --- |
 | `--glob=PATTERN` | Case-sensitive wildcard inclusion (`fnmatchcase`). Quote patterns. **`*` matches `/`** (`*.py` matches root and nested files; `**/*.py` requires a `/` and misses root files). |
-| `--filter=REGEX` | Python regex inclusion (`re.search`). Combined with `--glob` via AND; non-empty `--filter` bypasses built-in and configured exclusions. |
-| `--exclude=REGEX` | Python regex exclusion when no `--filter` is active (`--glob` alone does not bypass exclusions). |
+| `--exclude=REGEX` | Python regex exclusion (`re.search`). |
+| `--filter=TEXT` | Keep files with matching class, method, global function, or comment content. Plain text ignores case; `/REGEX/[i]` enables regex mode. |
+| `--regexp=REGEX`, `-e REGEX` | Explicit content regex; repeatable with OR semantics. YAML equivalent: `regexps`. |
 | `--gitignore=0` | Include gitignored paths during directory traversal (default `1`). Explicit file paths already bypass `.gitignore`. |
 | `--lang=EXT` | Force one language by extension (`py`, `js`, `ts`, `tsx`, `php`, ...); otherwise inferred from file suffixes. |
 

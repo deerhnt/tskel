@@ -11,14 +11,16 @@ Use `tskel [OPTIONS] [PATH ...]` to select sources and override settings for one
 | `PATH ...` | Read one or more files or directories. Positional paths replace configured paths. The working directory is the default input. |
 | `--config=FILE` | Load an explicit YAML or JSON settings file. Otherwise tskel looks for `tskel.yaml` in the working directory. |
 | `--glob=PATTERN` | Include paths matching a wildcard. Repeat for alternatives. Quote patterns so the shell passes them to tskel. |
-| `--filter=REGEX` | Include paths matching any supplied regex after glob selection. |
-| `--exclude=REGEX` | Exclude paths matching any supplied regex when no regex inclusion filters are active. |
+| `--exclude=REGEX` | Exclude paths matching any supplied regex. Repeat for alternatives. |
+| `--filter=TEXT` | Keep files matching class, method, global function, or comment content. Plain values ignore case; `/REGEX/[i]` selects regex mode. |
+| `--regexp=REGEX`, `-e REGEX` | Keep files matching a complete Python regular expression in the same content targets. |
 | `--gitignore[=BOOL]` | Apply Gitignore rules during directory discovery by default. Use `--gitignore=0` to disable them. |
 | `--lang=LANG` | Select a parser by extension, such as `py`, `java`, or `tsx`. Otherwise use the file suffix. |
 
-CLI glob, filter, and exclude patterns append to the configured lists. See
+CLI glob, exclude, literal content-filter, and content-regexp patterns append
+to their configured YAML lists. All content queries combine with OR. See
 [config precedence](configuration.md#select-files-and-settings) and
-[glob and regex selection](configuration.md#glob-and-regex-selection).
+[content filters](content_filter.md).
 
 ## Declarations and output
 
@@ -41,6 +43,7 @@ Run the following examples from the project root.
 
 ```sh
 tskel examples/styles --glob='*.py'
+tskel examples --filter="/service/i"
 tskel examples/styles/repo.py --format=mermaid
 tskel examples --segment=1
 tskel examples --segment=file

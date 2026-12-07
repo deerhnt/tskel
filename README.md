@@ -10,6 +10,8 @@
 <a href="https://pypi.org/project/tskel/"><img alt="Number of PyPI downloads" src="https://img.shields.io/pypi/dm/tskel.svg"></a>
 <img alt="GitHub code size in bytes" src="https://img.shields.io/github/languages/code-size/deerhnt/tskel">
 <a href="https://pypi.org/project/tskel"><img alt="Supported Versions" src="https://img.shields.io/pypi/pyversions/tskel.svg"></a>
+<a href="https://pypi.org/project/tskel/"><img alt="PyPI - Wheel" src="https://img.shields.io/pypi/wheel/tskel"></a>
+<a href="https://socket.dev/pypi/package/tskel"><img alt="Socket.dev" src="https://img.shields.io/badge/Report-Socket.dev-7036fe?logo=socket&logoColor=white"></a>
 <a href="https://tskel.deerh.workers.dev/"><img alt="tskel documentation" src="https://img.shields.io/badge/Docs-Website-73DC8C"></a>
 
 </div>
@@ -116,6 +118,7 @@ files, formats outlines, and reports source evidence.
 | --- | --- | --- |
 | Color a terminal outline | `tskel examples/styles/repo.py --color` | Colored source headings and declarations. Files, JSON, and diagrams remain plain. [Terminal colors](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#terminal-colors) |
 | Select Python files | `tskel examples/styles --glob='*.py' --comment=0 --quiet` | An outline of `repo.py`, without comments. [Input selection](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md) |
+| Filter by source content | `tskel src --filter="/service/i"` | Files with matching class, method, function, or comment text. [Content filters](https://github.com/deerhnt/tskel/blob/master/docs/configuration/content_filter.md) |
 | Produce JSON | `tskel examples/styles/repo.py --json --quiet` | A JSON document whose `files` array contains `repo.py` and its `Repo` class. [JSON format](https://github.com/deerhnt/tskel/blob/master/docs/reports/json_format.md) |
 | Produce a diagram | `tskel examples/styles/repo.py --format=mermaid --quiet` | Mermaid source beginning with `classDiagram`, containing `Repo`. Render it with a Mermaid viewer. [Diagram formats](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#choose-a-format-and-style) |
 | Search source text | `tskel examples/find_rules/sample.py --config=examples/find_rules/settings.yaml --comment=0 --quiet` | Named sections such as `Audit Markers`, with matching lines and line numbers. [Find rules](https://github.com/deerhnt/tskel/blob/master/docs/source_inspection/find_rules.md) |
@@ -135,8 +138,9 @@ each setting, defaults, precedence, and examples. See [configuration workflows](
 | --- | --- |
 | Source paths | Select one or more files or directories. See [input selection and configuration](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md#select-files-and-settings). |
 | `--lang=LANG` | Select a language by extension, such as `py`. See [languages](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md#languages). |
-| `--glob=PATTERN` | Select paths with repeatable wildcard patterns before regex filters. See [glob and regex selection](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md#glob-and-regex-selection). |
-| `--filter=PATTERN`, `--exclude=PATTERN` | Include or exclude paths with regular expressions. See [path filtering](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md#filter-paths-and-comments). |
+| `--glob=PATTERN` | Select paths with repeatable wildcard patterns. See [glob and regex selection](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md#glob-and-regex-selection). |
+| `--filter=TEXT`, `--regexp=REGEX`, `-e REGEX` | Keep files with matching class, method, global function, or comment text. See [content filters](https://github.com/deerhnt/tskel/blob/master/docs/configuration/content_filter.md). |
+| `--exclude=PATTERN` | Exclude paths with regular expressions. See [path filtering](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md#filter-paths-and-comments). |
 | `--gitignore[=BOOL]` | Enable or disable Gitignore filtering. See [path filtering](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md#filter-paths-and-comments). |
 | `--config=FILE` | Load a specific YAML or JSON settings file. See [configuration and precedence](https://github.com/deerhnt/tskel/blob/master/docs/configuration/configuration.md#select-files-and-settings). |
 
@@ -215,7 +219,7 @@ Add `--color` to highlight a text outline in the terminal:
 tskel examples/styles/repo.py --color --quiet
 ```
 
-![Colored terminal outline of Repo, showing its constant, constructor, static method, and comments](https://github.com/deerhnt/tskel/blob/master/docs/assets/terminal-outline.png)
+![Colored terminal outline of Repo, showing its constant, constructor, static method, and comments](https://raw.githubusercontent.com/deerhnt/tskel/master/docs/assets/terminal-outline.png)
 
 Headings, declarations, and comments use different colors. `--quiet` hides the completion summary.
 See [terminal colors](https://github.com/deerhnt/tskel/blob/master/docs/reports/output_formats.md#terminal-colors) for the palette
@@ -292,7 +296,7 @@ tskel-report outline.json --output=source-report.html --title="My project"
 
 For example, the **Find results** tab shows matched source lines grouped by file:
 
-![Find results tab with audit markers, a debug call, and shared token matches](https://github.com/deerhnt/tskel/blob/master/docs/assets/tskel-html-find-results.png)
+![Find results tab with audit markers, a debug call, and shared token matches](https://raw.githubusercontent.com/deerhnt/tskel/master/docs/assets/tskel-html-find-results.png)
 
 See the [HTML report guide](https://github.com/deerhnt/tskel/blob/master/docs/reports/html_reports.md) for input,
 output, and browser requirements.

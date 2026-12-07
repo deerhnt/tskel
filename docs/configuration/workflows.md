@@ -37,14 +37,13 @@ such as `def label(value: int) -> str:`.
 ## Narrow a directory in two steps
 
 ```sh
-tskel examples/styles --glob='*.py' --filter='^repo\.py$'
-tskel examples/styles --glob='*.py' --filter='^repo\.java$'
+tskel examples/styles --glob='*.py'
+tskel examples/styles --glob='*.java'
 ```
 
 The first command selects `repo.py`. The second selects neither file because
-the glob and regex inclusion groups must both match. Patterns within a group
-are alternatives. CLI patterns append to the matching YAML lists. A regex
-inclusion filter bypasses regex exclusions, while Gitignore still applies
+`repo.java` is absent. Patterns within the glob list are alternatives. CLI
+patterns append to configured globs. Exclusions and Gitignore still apply
 during directory traversal. For a single file argument, patterns match its
 basename. See [glob and regex selection](configuration.md#glob-and-regex-selection).
 

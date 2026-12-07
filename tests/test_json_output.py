@@ -179,12 +179,12 @@ def test_json_display_streams(tmp_path: Path, monkeypatch, capsys, quiet: bool):
     assert set(tmp_path.iterdir()) == {source, settings}
 
 
-# Request: Preserve tags, multiline find results, escaping, and configuration filters.
+# Request: Preserve tags, multiline find results, escaping, and configuration selection.
 def test_json_preserves_find_rules_and_public_selection(tmp_path: Path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / 'source.ts').write_text('/* audit "café"\nsecond \\ line */\nclass Repo { private hidden() {} public run() {} }\n', encoding='utf-8')
     (tmp_path / 'skip.ts').write_text('class Skip {}', encoding='utf-8')
-    (tmp_path / 'settings.yaml').write_text('format: json\npublic_only: true\nfilters: [source] \nfind_rules:\n - id: audit\n   title: Audit\n   pattern: "audit[\\\\s\\\\S]*line"\n', encoding='utf-8')
+    (tmp_path / 'settings.yaml').write_text('format: json\npublic_only: true\nglobs: ["source.ts"]\nfind_rules:\n - id: audit\n   title: Audit\n   pattern: "audit[\\\\s\\\\S]*line"\n', encoding='utf-8')
     result = generate_from_args(['.', '--config', 'settings.yaml'])
     entries = json.loads(result.document)['files']
     assert [entry['path'] for entry in entries] == ['source.ts']

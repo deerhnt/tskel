@@ -25,15 +25,15 @@ def _source(root: Path, relative_path: str, name: str = 'Selected') -> Path:
     return path
 
 
-# Request: Add --glob alongside --filter -> both groups must accept a selected file.
-def test_argument_generation_applies_glob_before_regex(tmp_path, monkeypatch, capsys):
+# Request: Add repeatable --glob for file selection.
+def test_argument_generation_applies_glob(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     _source(tmp_path, 'root.py', 'Root')
     _source(tmp_path, 'nested/selected.py')
     _source(tmp_path, 'nested/other.js', 'Other')
-    result = generate_from_args(['.', '--glob', '*.py', '--filter', '^nested/'])
-    assert result.processed_file_count == 1
-    assert result.class_names == ['Selected']
+    result = generate_from_args(['.', '--glob', '*.py'])
+    assert result.processed_file_count == 2
+    assert set(result.class_names) == {'Root', 'Selected'}
     assert 'nested/selected.py' in result.document.replace('\\', '/')
     assert capsys.readouterr() == ('', '')
 
@@ -65,29 +65,24 @@ def test_globs_use_case_sensitive_whole_path_wildcards(pattern, path, accepted):
     assert selection.is_relative_path_allowed(path) is accepted
 
 
+def test_filter_option_does_not_restrict_file_paths():
+    config = parse_configuration(['--filter', '^src/'])
+    assert len(config.content_filters) == 1
+    assert not config.globs
+
+
 @pytest.mark.parametrize(('path', 'accepted'), [
-    ('src/selected.py', True), ('src/selected.js', True),
-    ('src/other.py', False), ('lib/selected.py', False), ('src/selected.java', False),
+    ('build/generated.py', False),
+    ('generated.py', False),
+    ('src/visible.py', True),
 ])
-def test_glob_and_regex_groups_intersect(path, accepted):
-    selection = SourcePathFilter(globs=['*.py', '*.js'], filters=['^src/selected', '^other/'])
-    assert selection.is_relative_path_allowed(path) is accepted
-
-
-@pytest.mark.parametrize(('filters', 'path', 'accepted'), [
-    ([], 'build/generated.py', False),
-    ([], 'generated.py', False),
-    (['generated'], 'build/generated.py', True),
-    (['generated'], 'build/generated.js', False),
-    ([], 'src/visible.py', True),
-])
-def test_globs_preserve_regex_exclusion_precedence(filters, path, accepted):
-    selection = SourcePathFilter(globs=['*.py'], filters=filters, excludes=['generated'])
+def test_globs_preserve_regex_exclusion_precedence(path, accepted):
+    selection = SourcePathFilter(globs=['*.py'], excludes=['generated'])
     assert selection.is_relative_path_allowed(path) is accepted
 
 
 def test_glob_failure_short_circuits_regex(monkeypatch):
-    selection = SourcePathFilter(globs=['*.py'], filters=['selected'])
+    selection = SourcePathFilter(globs=['*.py'], excludes=['generated'])
 
     def unexpected_regex(*args):
         pytest.fail('A glob-rejected candidate must not reach regex matching.')
@@ -112,15 +107,14 @@ def test_glob_failure_short_circuits_file_gitignore(tmp_path, monkeypatch):
     assert calls == ['visible.py']
 
 
-@pytest.mark.parametrize('filters', [[], ['.*']])
 @pytest.mark.parametrize('disabled', [False, True])
-def test_globs_preserve_root_and_nested_gitignore(tmp_path, filters, disabled):
+def test_globs_preserve_root_and_nested_gitignore(tmp_path, disabled):
     names = ['visible.py', 'ignored.py', 'ignored_dir/inside.py', 'nested/local.py', 'nested/kept.py']
     for name in names:
         _source(tmp_path, name)
     (tmp_path / '.gitignore').write_text('ignored.py\nignored_dir/\nnested/*.py\n', encoding='utf-8')
     (tmp_path / 'nested/.gitignore').write_text('!kept.py\n', encoding='utf-8')
-    files = FileCollector([PythonHandler()], globs=['*.py'], filters=filters,
+    files = FileCollector([PythonHandler()], globs=['*.py'],
                           disable_gitignore=disabled).collect([str(tmp_path)])
     expected = set(names) if disabled else {'visible.py', 'nested/kept.py'}
     assert {Path(path).relative_to(tmp_path).as_posix() for path in files} == expected
@@ -161,16 +155,16 @@ def test_no_pattern_and_directory_fast_paths_remain_valid():
 
 def test_invalid_regex_is_not_hidden_by_a_glob():
     with pytest.raises(re.error):
-        SourcePathFilter(globs=['nothing'], filters=['['])
+        SourcePathFilter(globs=['nothing'], excludes=['['])
 
 
 def test_cli_globs_append_to_yaml_without_mutating_overrides(tmp_path):
     config_path = tmp_path / 'settings.yaml'
-    config_path.write_text('globs: ["*.py"]\nfilters: ["^src/"]\n', encoding='utf-8')
+    config_path.write_text('globs: ["*.py"]\nexcludes: ["generated"]\n', encoding='utf-8')
     values = ['*.js']
     config = ConfigurationLoader().load(CliOverrides(config=str(config_path), globs=values))
     assert config.globs == ['*.py', '*.js']
-    assert config.filters == ['^src/']
+    assert config.excludes == ['generated']
     assert values == ['*.js']
     values.append('*.ts')
     assert config.globs == ['*.py', '*.js']
@@ -243,10 +237,10 @@ def test_argument_generation_merges_yaml_and_cli_globs(tmp_path, monkeypatch):
     _source(tmp_path, 'nested/selected.py')
     _source(tmp_path, 'nested/other.js', 'Other')
     _source(tmp_path, 'root.py', 'Root')
-    (tmp_path / 'tskel.yaml').write_text('globs: ["*.js"]\nfilters: ["^nested/"]\n', encoding='utf-8')
+    (tmp_path / 'tskel.yaml').write_text('globs: ["*.js"]\n', encoding='utf-8')
     result = generate_from_args(['.', '--glob', '*.py'])
-    assert result.processed_file_count == 2
-    assert set(result.class_names) == {'Selected', 'Other'}
+    assert result.processed_file_count == 3
+    assert set(result.class_names) == {'Selected', 'Other', 'Root'}
 
 
 def test_missing_glob_argument_keeps_library_errors_silent(tmp_path, monkeypatch, capsys):

@@ -18,17 +18,15 @@ EXCLUDES_DEFAULT: list[str] = [
 
 
 class SourcePathFilter:
-    """Select source paths using glob inclusion followed by the current regex policy."""
+    """Select source paths using glob inclusion and regex exclusions."""
 
     def __init__(
         self,
-        filters: list[str] | None = None,
         excludes: list[str] | None = None,
         disable_excludes_default: bool = False,
         globs: list[str] | None = None,
     ) -> None:
         self._globs = tuple(globs or [])
-        self._filter_regexes = self._compile_patterns(filters or [])
         excludes_default = [] if disable_excludes_default else EXCLUDES_DEFAULT
         self._exclude_regexes = self._compile_patterns(excludes_default + (excludes or []))
 
@@ -40,31 +38,23 @@ class SourcePathFilter:
         return self.is_relative_path_allowed(relative_path, is_directory)
 
     def is_relative_path_allowed(self, relative_path: str, is_directory: bool = False) -> bool:
-        """Apply glob before regex for files; preserve existing directory pruning."""
+        """Apply glob inclusion and regex exclusion for files."""
         if is_directory:
-            if self.has_regex_filters:
-                return True
             relative_path += "/"
         elif self._globs and not any(fnmatchcase(relative_path, pattern) for pattern in self._globs):
             return False
-        if self._filter_regexes:
-            return self._matches_any(self._filter_regexes, relative_path)
         return not self._matches_any(self._exclude_regexes, relative_path)
 
     @property
-    def has_regex_filters(self) -> bool:
-        return bool(self._filter_regexes)
-
-    @property
     def requires_relative_path(self) -> bool:
-        return bool(self._globs or self._filter_regexes or self._exclude_regexes)
+        return bool(self._globs or self._exclude_regexes)
 
     def _compile_patterns(self, patterns: list[str]) -> list[re.Pattern[str]]:
         return [re.compile(pattern) for pattern in patterns]
 
     def _requires_path_match(self, is_directory: bool) -> bool:
         if is_directory:
-            return not self.has_regex_filters and bool(self._exclude_regexes)
+            return bool(self._exclude_regexes)
         return self.requires_relative_path
 
     def _matches_any(self, regexes: list[re.Pattern[str]], relative_path: str) -> bool:
@@ -147,7 +137,6 @@ class FileCollector:
         disable_gitignore: bool = False,
         path_filter: SourcePathFilter | None = None,
         git_ignore_matcher_factory: Callable[[str], GitIgnoreMatcher] | None = None,
-        filters: list[str] | None = None,
         disable_excludes_default: bool = False,
         globs: list[str] | None = None,
     ) -> None:
@@ -156,7 +145,7 @@ class FileCollector:
             path_filter
             if path_filter is not None
             else SourcePathFilter(
-                filters=filters, excludes=exclude_regex, disable_excludes_default=disable_excludes_default,
+                excludes=exclude_regex, disable_excludes_default=disable_excludes_default,
                 globs=globs,
             )
         )
@@ -207,7 +196,7 @@ class FileCollector:
     def _prune_directories(
         self, root: str, directories: list[str], relative_root: str | None, matcher: GitIgnoreMatcher | None
     ) -> None:
-        """Sort and prune os.walk's mutable directory list using the active filters."""
+        """Sort and prune os.walk's mutable directory list using active exclusions."""
         directories[:] = [
             directory
             for directory in sorted(directories)
@@ -215,7 +204,7 @@ class FileCollector:
                 os.path.join(root, directory),
                 (
                     self._join_relative_path(relative_root, directory)
-                    if relative_root is not None and not self._path_filter.has_regex_filters
+                    if relative_root is not None
                     else ""
                 ),
                 matcher,

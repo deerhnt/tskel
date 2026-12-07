@@ -239,34 +239,13 @@ class TestSourcePathFilter(unittest.TestCase):
         self.assertIsNone(python_pattern.search('package.egg-info/'))
         self.assertIsNone(python_pattern.search('.eggs-info/'))
 
-    def test_filter_patterns_are_combined_with_or(self):
-        path_filter = SourcePathFilter(filters=[r'\.(py|php)$', r'\.(js|ts)$'])
-
-        self.assertTrue(path_filter.is_path_allowed('/project/first.py', '/project'))
-        self.assertTrue(path_filter.is_path_allowed('/project/second.py', '/project'))
-        self.assertFalse(path_filter.is_path_allowed('/project/other.txt', '/project'))
-
-    def test_matching_filter_takes_precedence_over_exclude(self):
-        path = '/project/src/selected.py'
-        pattern = r'src/selected\.py$'
-        self.assertFalse(SourcePathFilter(excludes=[pattern]).is_path_allowed(path, '/project'))
-
-        path_filter = SourcePathFilter(excludes=[pattern], filters=[pattern])
-
-        self.assertTrue(path_filter.is_path_allowed(path, '/project'))
-
-    def test_filter_can_override_default_excluded_path(self):
-        path_filter = SourcePathFilter(filters=[r'build/generated\.py$'])
-
-        self.assertTrue(path_filter.is_path_allowed('/project/build/generated.py', '/project'))
-
-    def test_filter_and_exclude_patterns_match_paths_relative_to_root(self):
+    def test_glob_and_exclude_patterns_match_paths_relative_to_root(self):
         base_path = '/workspace/src/project'
         selected_path = f'{base_path}/src/selected.py'
-        filtered_path = SourcePathFilter(filters=[r'^src/selected\.py$'])
+        glob_path = SourcePathFilter(globs=['src/selected.py'])
         excluded_path = SourcePathFilter(excludes=[r'^generated/'])
 
-        self.assertTrue(filtered_path.is_path_allowed(selected_path, base_path))
+        self.assertTrue(glob_path.is_path_allowed(selected_path, base_path))
         self.assertFalse(
             excluded_path.is_path_allowed(f'{base_path}/generated/output.py', base_path)
         )
@@ -299,8 +278,8 @@ class TestSourcePathFilter(unittest.TestCase):
                 self.assertFalse(path_filter.is_path_allowed(path, '/project'))
 
 
-class TestFileCollectorFilters(unittest.TestCase):
-    def test_filters_are_relative_to_each_input_root(self):
+class TestFileCollectorSelection(unittest.TestCase):
+    def test_globs_are_relative_to_each_input_root(self):
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             paths = [root / 'dir1', root / 'dir2']
@@ -312,7 +291,7 @@ class TestFileCollectorFilters(unittest.TestCase):
                 (directory / 'other.py').write_text('class Other: pass\n', encoding='utf-8')
                 expected_files.append(str(selected_path))
 
-            files = FileCollector([PythonHandler()], filters=[r'^selected\.py$']).collect(
+            files = FileCollector([PythonHandler()], globs=['selected.py']).collect(
                 [str(path) for path in paths]
             )
 
@@ -356,7 +335,7 @@ class TestFileCollectorFilters(unittest.TestCase):
         self.assertEqual(len(files), 3)
         self.assertEqual(relative_path.call_count, 1)
 
-    def test_filters_are_relative_to_collection_target(self):
+    def test_globs_are_relative_to_collection_target(self):
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / 'src'
             source_directory = root / 'src'
@@ -367,7 +346,7 @@ class TestFileCollectorFilters(unittest.TestCase):
             unselected_path.write_text('class Other: pass\n', encoding='utf-8')
             collector = FileCollector(
                 [PythonHandler()],
-                filters=[r'^src/.*\.py$'],
+                globs=[r'src/*.py'],
             )
 
             selected_files = collector.collect([str(root)])
@@ -402,7 +381,7 @@ class TestFileCollectorFilters(unittest.TestCase):
         self.assertEqual(result.processed_file_count, 1)
         self.assertIn('build', result.document)
 
-    def test_filters_apply_to_explicit_file_targets(self):
+    def test_globs_apply_to_explicit_file_targets(self):
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             selected_path = root / 'selected.py'
@@ -411,7 +390,7 @@ class TestFileCollectorFilters(unittest.TestCase):
             unselected_path.write_text('class Unselected: pass\n', encoding='utf-8')
             collector = FileCollector(
                 [PythonHandler()],
-                filters=[r'selected\.py$'],
+                globs=[r'selected.py'],
             )
 
             selected_files = collector.collect([str(selected_path)])
@@ -419,23 +398,6 @@ class TestFileCollectorFilters(unittest.TestCase):
 
         self.assertEqual(selected_files, [str(selected_path)])
         self.assertEqual(unselected_files, [])
-
-    def test_filter_can_select_a_file_under_a_default_excluded_directory(self):
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            build_directory = root / 'build'
-            build_directory.mkdir()
-            selected_path = build_directory / 'generated.py'
-            unselected_path = build_directory / 'other.py'
-            selected_path.write_text('class Selected: pass\n', encoding='utf-8')
-            unselected_path.write_text('class Other: pass\n', encoding='utf-8')
-
-            files = FileCollector(
-                [PythonHandler()],
-                filters=[r'build/generated\.py$'],
-            ).collect([str(root)])
-
-        self.assertEqual(files, [str(selected_path)])
 
     def test_extension_aliases_and_selected_lang_override_work_for_discovery_and_explicit_files(self):
         from tskel.language_handlers import create_default_handlers

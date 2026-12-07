@@ -25,7 +25,7 @@ module use. All commands below run from an installed repository checkout.
 Pass one extension instance per keyword. Omission uses standard behavior; no
 no-op object is required. An instance is reused during sequential processing.
 
-Custom commands can forward repeatable `--glob` together with `--filter`
+Custom commands can forward repeatable `--glob`
 through the same shared parser. YAML `globs` and CLI patterns are merged normally.
 Selection uses glob first, regex second, then the current Gitignore rules.
 Direct `ContextGenerator(globs=...)` also supports this selection. A supplied

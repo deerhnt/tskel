@@ -23,3 +23,4 @@ class ExtractionResult:
     structure: FileStructure = field(default_factory=FileStructure)
     structure_line_kinds: dict[int, str] = field(default_factory=dict)
     comment_tag_matches: list[CommentTagMatch] = field(default_factory=list)
+    content_matches: bool = True

@@ -24,6 +24,7 @@ Choose which files to scan and reuse settings for repeatable runs.
 - [Settings reference](configuration/configuration.md)
 - [CLI reference](configuration/cli.md)
 - [Configuration workflows](configuration/workflows.md)
+- [Content filters](configuration/content_filter.md)
 
 ## Source inspection
 

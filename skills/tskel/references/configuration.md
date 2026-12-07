@@ -17,7 +17,7 @@ settings first and preserve values outside the requested change.
   ancestor as the output base.
 - **Precedence:** Positional CLI `paths` replace configured `paths` (default
   `["./"]` when both are omitted). Explicit scalar CLI flags override YAML/JSON
-  values. CLI `--glob`, `--filter`, and `--exclude` **append** to configured
+  values. CLI `--glob` and `--exclude` **append** to configured
   lists in YAML-then-CLI order.
 - **JSON boundaries:** JSON configuration is distinct from `format: json`
   output and does **not** add a JSON source-file parser.
@@ -65,8 +65,9 @@ integers (`true`, `false`, `null`, `0`–`5`), never quoted strings for booleans
 | `lang` | `--lang` | `null` | Extension selector such as `"py"`, `"js"`, `"php"`, `"tsx"`, or `null` for suffix detection. |
 | `public_only` | `--public-only`, `--public_only` | `false` | Filter class methods and constructors to public visibility; keeps constants, functions, tags, and `find_rules`. |
 | `globs` | `--glob` (appends) | `[]` | List of non-empty wildcard inclusion strings (`fnmatchcase`). |
-| `filters` | `--filter` (appends) | `[]` | List of non-empty Python regex inclusion strings (`re.search`). |
 | `excludes` | `--exclude` (appends) | `[]` | List of non-empty Python regex exclusion strings (`re.search`). |
+| `filters` | `--filter` (appends) | `[]` | Plain or `/REGEX/[i]` OR alternatives over class, method, global function, and comment/docstring text. |
+| `regexps` | `--regexp`, `-e` (append) | `[]` | Complete Python regex OR alternatives over the same content targets. |
 | `disable_gitignore` | `--gitignore[=BOOL]` (inverted) | `false` | `true` (or `--gitignore=0`) disables root and nested `.gitignore` filtering during traversal. |
 | `disable_excludes_default` | — | `false` | `true` disables built-in exclusions while keeping configured `excludes`. |
 | `comment` | `--comment`, `--comment_scope` | `{enable: true, scope: [all]}` | Documentation comment extraction; see [Source inspection](source-inspection.md#documentation-comments-and-built-in-tags). |
@@ -80,12 +81,10 @@ Patterns match `/`‑normalized paths relative to each input root (without a
 leading `./`). Explicit file inputs match against their basename and bypass
 `.gitignore`.
 
-| Active inclusion groups | Files accepted (before `.gitignore` check) |
+| Active globs | Files accepted (before `.gitignore` check) |
 | --- | --- |
-| Neither `globs` nor `filters` | Files allowed by built-in and configured `excludes`. |
-| `globs` only | Any glob matches **and** `excludes` (built-in + configured) allow the path. |
-| `filters` only | Any regex in `filters` matches; both built-in and configured `excludes` are **bypassed**. |
-| Both `globs` and `filters` | Any glob matches **and** any regex in `filters` matches; `excludes` are **bypassed**. |
+| None | Files allowed by built-in and configured `excludes`. |
+| Configured or CLI globs | Any glob matches **and** `excludes` (built-in + configured) allow the path. |
 
 - **Glob syntax (`fnmatchcase`):** Case-sensitive `*`, `?`, `[abc]`, `[!abc]`.
   **`*` matches `/`**, so `*.py` matches both root `repo.py` and nested
@@ -96,7 +95,7 @@ leading `./`). Explicit file inputs match against their basename and bypass
   anchored (`^src/`, `\.py$`). Use inline flags such as `(?i)` for
   case-insensitive matching.
 - **Gitignore:** Root and nested `.gitignore` rules still apply during directory
-  traversal even when `globs` or `filters` match; keep `.gitignore` enabled
+  traversal even when `globs` match; keep `.gitignore` enabled
   unless ignored files are specifically requested.
 
 ## File output and segmentation rules

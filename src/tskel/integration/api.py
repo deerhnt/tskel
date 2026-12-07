@@ -6,6 +6,7 @@ from functools import partial
 from ..arguments import parse_configuration
 from .extensions import OutputTransform, ExtractionTransform
 from ..extraction.comment_extractor import CommentType
+from ..extraction.content_filter import ContentQuery
 from ..configuration import GeneratorConfig, Segment
 from ..process.file_processor import FileProcessor
 from ..extraction.find_rules import CommentTagExtractor, FindRule, FindRuleExtractor
@@ -39,7 +40,6 @@ def create_generator(
     return ContextGenerator(
         create_default_handlers(),
         exclude_regex=list(settings.excludes),
-        filters=list(settings.filters),
         globs=list(settings.globs),
         comment_types=comment_types,
         disable_gitignore=settings.disable_gitignore,
@@ -55,6 +55,7 @@ def create_generator(
             extract_structure=renderer.requires_structure,
             style=settings.style,
             extraction_transform=extraction_transform,
+            content_filters=settings.content_filters,
         ),
         selected_lang=settings.lang,
         relation=relation,
@@ -77,6 +78,7 @@ def _build_file_processor(
     extract_structure: bool,
     style: str,
     extraction_transform: ExtractionTransform | None,
+    content_filters: tuple[ContentQuery, ...],
 ) -> FileProcessor:
     return FileProcessor(
         handler,
@@ -88,6 +90,7 @@ def _build_file_processor(
         public_only=public_only,
         style=style,
         extraction_transform=extraction_transform,
+        content_filters=content_filters,
     )
 
 

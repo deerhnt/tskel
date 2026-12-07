@@ -959,30 +959,10 @@ class TestTskelCli(unittest.TestCase):
         self.assertNotIn('first.py', result.stdout)
         self.assertNotIn('second.py', result.stdout)
 
-    def test_cli_filters_can_be_repeated_and_override_excludes(self):
-        with TemporaryDirectory() as temp_dir:
-            temp_path = Path(temp_dir)
-            for name in ('first.py', 'second.py', 'outside.py'):
-                (temp_path / name).write_text('class Sample: pass\n', encoding='utf-8')
-
-            result = self._run_cli(
-                temp_path,
-                temp_path,
-                '--filter', r'first\.py$',
-                '--filter', r'second\.py$',
-                '--exclude', r'first\.py$',
-            )
-
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('first.py', result.stdout)
-        self.assertIn('second.py', result.stdout)
-        self.assertNotIn('outside.py', result.stdout)
-
     def test_excludes_help_keeps_regex_examples(self):
         help_text = cli._build_arg_parser().format_help()
 
         self.assertIn('--exclude PATTERN', help_text)
-        self.assertIn('--filter PATTERN', help_text)
         self.assertIn('"abc", "(abc1|abc2)"', help_text)
 
     def test_yaml_excludes_accept_multiple_rules(self):
@@ -1046,7 +1026,7 @@ class TestTskelCli(unittest.TestCase):
         self.assertIn('build/generated.py', result.stdout)
         self.assertNotIn('ignored.py', result.stdout)
 
-    def test_sample_yaml_filters_paths_and_overrides_excludes(self):
+    def test_sample_yaml_selects_paths_with_globs(self):
         with TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
             fixtures_dir = temp_path / 'fixtures'
@@ -1068,8 +1048,8 @@ class TestTskelCli(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('## sample.py', result.stdout)
-        self.assertIn('fixtures/sample.py', result.stdout)
-        self.assertNotIn('visible.py', result.stdout)
+        self.assertIn('## visible.py', result.stdout)
+        self.assertNotIn('fixtures/sample.py', result.stdout)
         self.assertNotIn('ignored.py', result.stdout)
 
     def test_bare_file_writes_default_filename(self):
@@ -1768,7 +1748,7 @@ class TestTskelCli(unittest.TestCase):
                 self.assertIn('Segment output', result.stderr)
                 self.assertFalse((working_directory / 'generated').exists())
 
-    def test_segment_applies_filters_before_creating_partitions(self):
+    def test_segment_applies_globs_before_creating_partitions(self):
         with TemporaryDirectory() as temp_dir:
             working_directory = Path(temp_dir)
             target = working_directory / 'source'
@@ -1784,7 +1764,7 @@ class TestTskelCli(unittest.TestCase):
                 yaml.safe_dump({
                     'segment': 1,
                     'segment_dir': 'generated',
-                    'filters': [r'^alpha/keep\.py$'],
+                    'globs': ['alpha/keep.py'],
                 }),
                 encoding='utf-8',
             )

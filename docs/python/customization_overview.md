@@ -41,7 +41,7 @@ repository; installing the package does not install them as CLI commands.
 | --- | --- | --- |
 | Choose how much detail JSON includes | `--json_level` or `json_level` in settings | [JSON detail levels](../reports/json_format.md#detail-levels) |
 | Select language, signature style, and text/JSON/diagram format | CLI options or `GeneratorConfig` | [Style examples](../../examples/styles/README.md) |
-| Select paths with glob, regex, exclusions, and Gitignore | `--glob`, `--filter`, or YAML settings | [Configuration guide](../configuration/configuration.md#glob-and-regex-selection) |
+| Select paths with glob, exclusions, and Gitignore | `--glob`, `--exclude`, or YAML settings | [Configuration guide](../configuration/configuration.md#glob-and-regex-selection) |
 | Control documentation comments, built-in tags, and custom searches | YAML settings and available CLI overrides | [Rule settings](../../examples/basic/tskel_rules.yaml) |
 | Include inheritance and optional dependency evidence | Format and relation settings | [Relation examples](../../examples/relations/README.md) |
 | Inspect native trees, nodes, byte ranges, and function signatures | `create_handler()`, `parse_source()`, and handler methods | [Parsing examples](../../examples/extends/parsing/README.md) |
@@ -91,7 +91,7 @@ comment:
 
 Pass it with `--config=settings.yaml`. Without `--config`, argument-based calls
 look for `tskel.yaml` in the current working directory. Explicit CLI values
-override YAML; glob, filter, and exclusion patterns are appended in YAML-then-CLI order.
+override YAML; glob and exclusion patterns are appended in YAML-then-CLI order.
 Relative paths start from the working directory, not the YAML file's directory.
 Use YAML `globs` or repeatable `--glob` for wildcard selection before regex
 filters. `*.py` matches root and nested Python paths because `*` includes `/`.

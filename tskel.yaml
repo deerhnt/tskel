@@ -23,9 +23,10 @@ comment_tag:
   disable_lines: false
 
 # File selection. Gitignore and built-in exclusions remain enabled.
-# Globs narrow paths before regex filters. Quote patterns; * also matches /.
+# Globs narrow paths with wildcard patterns. Quote patterns; * also matches /.
 globs: []
 filters: []
+regexps: []
 excludes: []
 disable_gitignore: false
 disable_excludes_default: false
