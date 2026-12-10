@@ -48,7 +48,7 @@ rules inside `find_rules`.
 | `whole_line` | No | `false` | Boolean; `true` renders full physical line(s) containing each match instead of the matched span alone. |
 | `disable_lines` | No | `false` | Boolean; `true` omits `L<line> - ` prefixes in text output (JSON level 5 `find_results` keeps line numbers). |
 
-Equivalent YAML and JSON `find_rules` settings (double backslashes in JSON):
+Example `find_rules` YAML configuration (double backslashes when written in JSON):
 
 ```yaml
 file: false
@@ -61,28 +61,9 @@ find_rules:
     target: comment
 ```
 
-```json
-{
-  "file": false,
-  "comment_tag": {"enable": false},
-  "find_rules": [{
-    "id": "audit_markers",
-    "title": "Audit Markers",
-    "pattern": "@audit:[^\\r\\n]+",
-    "target": "comment"
-  }]
-}
-```
-
-Run from the `tskel` project directory:
-
-```sh
-tskel examples/find_rules/sample.py --config=audit.yaml --comment=0
-```
-
-Expected stdout includes `### Audit Markers` with `L1 - @audit: document greeting behavior.`
-and `L3 - @audit: review greeting output.` (`--comment=0` does not disable
-`find_rules`). Rules with zero matches omit their section.
+Run with `--config=audit.yaml --comment=0` (`--comment=0` does not disable
+`find_rules`). Matching rules render `### <title>` with `L<line> - <match>`;
+rules with zero matches omit their section.
 
 ### `find_rules` matching boundaries
 

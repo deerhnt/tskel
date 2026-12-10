@@ -28,8 +28,8 @@ loads an explicit settings file (YAML or JSON); otherwise `tskel` discovers only
 always resolve from the working directory, not the config file's directory.
 
 Positional `paths` replace configured `paths` (pass the narrowest paths covering
-the task). CLI `--glob` and `--exclude` **append** to configured
-lists. Patterns match `/`‑separated paths relative to each input root:
+the task). CLI `--glob`, `--exclude`, `--filter`, and `--regexp`/`-e` **append**
+to configured lists. Patterns match `/`‑separated paths relative to each input root:
 
 | Option | Use |
 | --- | --- |

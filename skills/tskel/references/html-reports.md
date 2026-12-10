@@ -14,9 +14,9 @@ tskel examples/styles/repo.py --json | tskel-report
 Keep the first command in display mode. Use `file: false` in the selected configuration and omit CLI `--file` and `--segment`. In display mode, JSON goes to stdout and status messages go to stderr. Keep stderr separate from the pipe and check that both commands succeed.
 
 The converter reads stdin when the input argument is omitted or set to `-`.
-Use `--output=FILE` to choose another path or `--output=-` for stdout. An existing
-output file is overwritten. Use `--title="Source overview"` to set the page
-title. Otherwise the converter uses `meta.title` from the JSON when present.
+Use `-o FILE` / `--output=FILE` to choose another path or `-o -` for stdout. An
+existing output file is overwritten. Use `--title="Source overview"` to set the
+page title; otherwise the converter uses `meta.title` from the JSON when present.
 
 ## Convert saved JSON
 

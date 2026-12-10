@@ -17,12 +17,12 @@ settings first and preserve values outside the requested change.
   ancestor as the output base.
 - **Precedence:** Positional CLI `paths` replace configured `paths` (default
   `["./"]` when both are omitted). Explicit scalar CLI flags override YAML/JSON
-  values. CLI `--glob` and `--exclude` **append** to configured
-  lists in YAML-then-CLI order.
+  values. CLI `--glob`, `--exclude`, `--filter`, and `--regexp`/`-e` **append**
+  to configured lists in YAML-then-CLI order.
 - **JSON boundaries:** JSON configuration is distinct from `format: json`
   output and does **not** add a JSON source-file parser.
 
-Equivalent YAML and JSON configurations for display-only level-3 JSON outlines:
+Minimal YAML configuration (JSON uses the same keys and types):
 
 ```yaml
 paths: [examples/styles]
@@ -32,20 +32,8 @@ format: json
 json_level: 3
 ```
 
-```json
-{
-  "paths": ["examples/styles"],
-  "globs": ["*.py"],
-  "file": false,
-  "format": "json",
-  "json_level": 3
-}
-```
-
-Save either as `settings.yaml` or `settings.json` and verify from the project
-root (`tskel --config=settings.yaml`): stdout emits a schema-v2 JSON document
-containing `repo.py` with `"Repo"` in `class_names`. Successful config parsing
-alone does not prove filters match intended files—always verify with a run.
+Successful config parsing alone does not prove filters match intended files—always
+verify with a real run (`tskel --config=settings.yaml`).
 
 ## Settings reference
 
