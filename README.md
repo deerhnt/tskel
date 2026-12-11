@@ -20,10 +20,9 @@
 
 ## Overview
 
-tskel generates declaration outlines and class diagrams for code review and LLM context.
+**Generate code outlines, Mermaid/PlantUML class diagrams, and AI code context with Tree-sitter static analysis.**
 
-It parses source files with [tree-sitter](https://github.com/tree-sitter) without executing them. Output formats
-are text, JSON, PlantUML, and Mermaid.
+tskel is a CLI tool that parses source ASTs with [tree-sitter](https://github.com/tree-sitter) without executing code, producing compact declaration outlines, UML class diagrams, and structured JSON for code review and context engineering. Output formats are text, JSON, PlantUML, and Mermaid (plus interactive HTML reports via `tskel-report`).
 
 > The name `tskel` comes from "Tree-sitter Skeleton" and is pronounced "tee-ess-kel".
 
@@ -67,7 +66,7 @@ environments, editable installs, and release wheels.
 | --- | --- |
 | Python | 3.10 or later |
 | Tree-sitter | 0.25.2 or later |
-| Platform | Platform: Linux, Windows, macOS |
+| Platform | Linux, Windows, macOS |
 
 pip installs Tree-sitter and the 18 pinned grammar packages with tskel.
 
@@ -360,9 +359,11 @@ Use tskel from Python to inspect syntax trees, generate outlines, or customize e
 
 ## Skills
 
-The bundled skills give coding assistants task-specific instructions for using tskel.
-`tskel` covers CLI options, configuration, source searches, and reports.
-`tskel-extend` covers Python integration, native syntax trees, and extension hooks.
+tskel includes two **Agent Skills** for AI coding tools such as **Claude Code**, **Codex**, and GitHub Copilot, helping agents build compact code context and inspect codebases efficiently.
+
+- `tskel` covers CLI options, configuration, source searches, diagrams, and HTML reports.
+- `tskel-extend` covers Python integration, native Tree-sitter ASTs, and extension hooks.
+
 See the [skills guide](https://github.com/deerhnt/tskel/blob/master/docs/skills.md) to choose and use a skill.
 
 ## License
