@@ -1,6 +1,6 @@
 # Reuse trees and extract structures
 
-Install tskel with `python -m pip install -e .` from the project directory.
+Install tskel with `pip install -e .` from the project directory.
 These programs inspect class and member metadata without executing source code.
 
 | Program | Command from the project directory | Expected result |

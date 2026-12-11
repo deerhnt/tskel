@@ -1,6 +1,6 @@
 # Custom commands and extension examples
 
-Install tskel with `python -m pip install -e .` from the project directory. These
+Install tskel with `pip install -e .` from the project directory. These
 programs use normal library imports, unchanged tskel options, and main guards.
 The combined program imports the policy classes from its sibling examples.
 

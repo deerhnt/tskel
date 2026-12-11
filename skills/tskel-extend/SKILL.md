@@ -49,7 +49,7 @@ replacement. Neither workflow requires opening `docs`.
 
 Commands and source paths below assume the `tskel` project directory. Repository example
 programs are not installed commands. If needed, install the checkout with
-`python -m pip install -e .`; inspect the existing environment before changing it. Analyzed
+`pip install -e .`; inspect the existing environment before changing it. Analyzed
 source is parsed, not executed.
 
 ## Inspect a Native Tree

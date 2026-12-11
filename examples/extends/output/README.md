@@ -1,6 +1,6 @@
 # Generate and save documents
 
-Install tskel with `python -m pip install -e .` from the project directory.
+Install tskel with `pip install -e .` from the project directory.
 Default source and configuration paths are resolved relative to each program.
 
 | Program | Command from the project directory | Expected result |

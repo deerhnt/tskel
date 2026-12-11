@@ -10,7 +10,7 @@ Use a virtual environment and install the package with its test dependencies
 from the `tskel` directory:
 
 ```sh
-python -m pip install -e ".[test]"
+pip install -e ".[test]"
 ```
 
 ## Test levels
@@ -88,7 +88,7 @@ The source archive includes public guides, examples, skills, `TESTING.md`, and
 HTML report template. The test suite stays in the Git checkout.
 
 Run the public contracts separately after installing the package with
-`python -m pip install -e .`:
+`pip install -e .`:
 
 ```sh
 python -m pytest tests/extend_test -q -m "detailed or not detailed"
@@ -215,7 +215,7 @@ GitHub Actions runs the full suite and validates both release archives on Window
 with Python 3.11 and Node.js 22. Run the same checks from the project directory.
 
 ```sh
-python -m pip install -e ".[test,release]"
+pip install -e ".[test,release]"
 python -m pytest -q -m "detailed or not detailed"
 python -m build
 python -m twine check --strict dist/*
@@ -234,7 +234,7 @@ report template, metadata, and license.
 
 Install the built wheel in a fresh virtual environment before publication.
 From outside the checkout, run `tskel --help`, `tskel-report --help`, generate
-an outline, and run `python -m pip check`.
+an outline, and run `pip check`.
 Installed-package tests use Python's `-I` mode: a
 dependency available only through user site-packages is not sufficient.
 

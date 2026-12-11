@@ -1,6 +1,6 @@
 # Inspect native tree-sitter objects
 
-Install tskel with `python -m pip install -e .` from the project directory.
+Install tskel with `pip install -e .` from the project directory.
 These programs parse source bytes without executing the analyzed code.
 
 | Program | Command from the project directory | Expected result |

@@ -53,7 +53,17 @@ Install tskel with pip. Python **3.10 or later** is required.
 ```sh
 pip install tskel
 # Or: pip3 install tskel
+```
 
+Or install the CLI with uv:
+
+```sh
+uv tool install tskel
+```
+
+Check the installed command:
+
+```sh
 tskel --help
 ```
 

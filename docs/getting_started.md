@@ -26,21 +26,24 @@ Activate the virtual environment using the command for your shell.
 ```sh
 pip install tskel
 # Or: pip3 install tskel
+```
 
+Or install the CLI with uv:
+
+```sh
+uv tool install tskel
+```
+
+Check the installed command:
+
+```sh
 tskel --help
 ```
 
-**Local development (editable):** Run from the tskel project directory in a checkout or extracted source archive.
-```sh
-python -m pip install -e ".[test]"
-```
-
 To install a built release wheel instead, use
-`python -m pip install path/to/tskel-0.90-py3-none-any.whl`.
-The checkout and source archive include the guides, examples, and skills.
-Run the test suite from a Git checkout.
-The wheel provides the package and command-line tools. See
-[TESTING](../TESTING.md) for tests and release checks.
+`pip install path/to/tskel-0.90-py3-none-any.whl`.
+The wheel provides the package and command-line tools. The checkout and source
+archive include the guides, examples, and skills.
 
 ### Platform requirements
 
@@ -65,10 +68,12 @@ All 18 grammar binding packages are required and installed together, even when
 `tree-sitter>=0.25.2` and the pinned Python grammar both require Python 3.10 or
 later; changing only tskel's Python requirement would not enable Python 3.9.
 
-| Development task | Additional dependencies | Installation |
+| Development task | Additional dependencies | Extra |
 | --- | --- | --- |
-| Tests and distribution checks | `pytest>=9`, `build>=1.2`, `setuptools>=77.0.3` | `python -m pip install -e ".[test]"` |
-| Building and validating release archives | `build>=1.2`, `twine>=6` | `python -m pip install -e ".[release]"` |
+| Tests and distribution checks | `pytest>=9`, `build>=1.2`, `setuptools>=77.0.3` | `test` |
+| Building and validating release archives | `build>=1.2`, `twine>=6` | `release` |
+
+For editable installation, tests, and release checks, see [Development setup](../TESTING.md).
 
 The test extra is not needed to run tskel. Generating diagram source does not
 require Java, PlantUML, Node.js, or Mermaid CLI. Rendering diagrams and external

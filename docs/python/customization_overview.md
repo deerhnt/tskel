@@ -20,16 +20,14 @@ For standard operation, settings, or `find_rules`, use the
 
 ## Setup
 
-The package requires Python 3.10 or later. From a repository checkout:
+The package requires Python 3.10 or later. Install tskel from the checkout to use the source version with these examples. Check the CLI with:
 
 ```sh
-python -m pip install -e ".[test]"
 tskel --help
 ```
 
-This installs runtime dependencies plus the tools needed for tests. See
-[Requirements and dependencies](../../README.md#requirements-and-dependencies)
-for package version requirements; a normal installation does not need the test extra.
+See [Requirements and dependencies](../../README.md#requirements-and-dependencies)
+for package version requirements.
 
 All commands in these guides run from the `tskel` project directory. Source and
 destination paths use forward slashes. The runnable examples are in the
@@ -147,4 +145,4 @@ python -m pytest -q -m "detailed or not detailed"
 ```
 
 The complete suite includes both internal regression tests and public access tests.
-See [the testing guide](../../TESTING.md) for additional checks.
+See [the testing guide](../../TESTING.md) for checkout setup and additional checks.
