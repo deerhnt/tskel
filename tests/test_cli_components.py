@@ -61,9 +61,71 @@ def test_help_identifies_default_file_option_forms():
     from tskel.arguments import build_arg_parser
 
     help_text = ' '.join(build_arg_parser().format_help().split())
-    assert '--file 1' in help_text
+    assert '--output 1' in help_text
     assert 'the value true also selects it' in help_text
     assert 'Other values are filenames.' in help_text
+
+
+def test_primary_cli_aliases_match_long_options():
+    from tskel.arguments import build_arg_parser
+
+    parser = build_arg_parser()
+    short = parser.parse_args(['-o', 'out.json', '-f', 'json', '-d', '2', '-s', '1', '-l', 'py',
+                               '-S', 'python', '-P', '-C', '0', '-g', '0', '-c', 'cfg.yml',
+                               '-i', '*.py', '-x', 'test_', '-m', 'MyClass', '-q', 'src'])
+    long = parser.parse_args(['--output', 'out.json', '--format', 'json', '--detail', '2', '--segment', '1',
+                              '--lang', 'py', '--style', 'python', '--public-only', '--comment', '0',
+                              '--gitignore', '0', '--config', 'cfg.yml', '--include', '*.py',
+                              '--exclude', 'test_', '--match', 'MyClass', '--quiet', 'src'])
+    assert vars(short) == vars(long)
+
+
+def test_legacy_options_parse_but_are_hidden():
+    from tskel.arguments import build_arg_parser
+
+    parser = build_arg_parser()
+    legacy = ['--file', '--json_level', '--json-level', '--public_only', '--comment_scope',
+              '--glob', '--filter', '--regexp', '-e']
+    options = parser.parse_args(['--file', '--json_level=2', '--json-level=3', '--public_only',
+                                 '--comment_scope=class', '--glob=*.py', '--filter=UserService',
+                                 '--regexp=^get_', '-e', '^set_'])
+    assert (options.file, options.json_level, options.public_only) == ('', 3, True)
+    assert (options.comment_scope, options.globs) == (['class'], ['*.py'])
+    assert len(options.content_filters) == 1
+    assert len(options.content_regexps) == 2
+    help_options = parser.format_help().split()
+    assert all(flag not in help_options and f'{flag},' not in help_options for flag in legacy)
+
+
+@pytest.mark.parametrize('value, expected', [('-j', 'json=compact'), ('-j=compact', 'json=compact'),
+                                             ('-j=pretty', 'json')])
+def test_short_json_preserves_positional_path(value, expected):
+    from tskel.arguments import build_arg_parser
+
+    options = build_arg_parser().parse_args([value, 'src'])
+    assert options.format == expected
+    assert options.paths == ['src']
+
+
+def test_match_accepts_literal_and_regex_queries():
+    from tskel.arguments import build_arg_parser
+
+    options = build_arg_parser().parse_args(['-m', 'UserService', '--match=/^get_.*/i'])
+    literal, regex = options.content_filters
+    assert literal.expression is None
+    assert literal.matches('class UserService')
+    assert regex.expression is not None
+    assert regex.matches('GET_value')
+    assert not regex.matches('prefix_GET_value')
+
+
+@pytest.mark.parametrize('arguments', [['-o', '--', 'src'], ['src', '-o']])
+def test_bare_output_can_select_default_without_consuming_path(arguments):
+    from tskel.arguments import build_arg_parser
+
+    options = build_arg_parser().parse_args(arguments)
+    assert options.file == ''
+    assert options.paths == ['src']
 
 
 @pytest.mark.parametrize('file,segment', [(None, 0), ('context.txt', 0), ('context.txt', 1)])

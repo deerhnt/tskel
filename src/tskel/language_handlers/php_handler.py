@@ -1,7 +1,6 @@
 """PHP-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_php as tsphp
 
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
@@ -18,6 +17,8 @@ class PhpHandler(LanguageHandler):
     """Handles .php: PHP native type hints on parameters and return types."""
 
     EXTENSIONS = ('php',)
+    GRAMMAR_MODULE = "tree_sitter_php"
+    GRAMMAR_FUNCTION = "language_php"
 
     INSTANCE_FIELD_PATTERN = '\\$this->[\\w$]+'
 
@@ -35,7 +36,6 @@ class PhpHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'php',
-            tsphp.language_php,
             {'class_declaration', 'interface_declaration'},
             {'function_definition', 'method_declaration'},
         )

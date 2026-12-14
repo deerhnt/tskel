@@ -166,11 +166,11 @@ Open a linked file to read its outline.
   Calculator, RetryPolicy
 ```
 
-Select Python paths with `--glob`, retaining Gitignore. Quote the pattern so
+Select Python paths with `--include`, retaining Gitignore. Quote the pattern so
 tskel receives it unchanged:
 
 ```sh
-tskel examples/styles --glob='*.py'
+tskel examples/styles --include='*.py'
 ```
 
 The selected sample produces this outline:

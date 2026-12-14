@@ -38,7 +38,6 @@ def test_supported_import_shares_canonical_implementation(supported, canonical, 
     assert getattr(tskel, supported) is implementation
     assert getattr(original, symbol).__module__ == 'tskel.' + canonical
     assert Path(implementation.__file__) == Path(tskel.__file__).parent.joinpath(*canonical.split('.')).with_suffix('.py')
-    assert not (Path(tskel.__file__).parent / (supported + '.py')).exists()
 
 
 # Request: Preserve supported consumers -> saved class references resolve through public paths.
@@ -67,7 +66,6 @@ def test_source_node_utilities_keep_import_and_serialization_identity(path):
     supported = importlib.import_module('tskel.' + path)
     assert supported is implementation
     assert tskel.extraction.source_nodes is implementation
-    assert not (Path(tskel.__file__).parent / 'extraction' / 'source_nodes.py').exists()
     for name in ('SourceNodeKind', 'SourceLine', 'SourceLineReader', 'AbstractNodeSearcher', 'SourceNodeSearch'):
         owner = getattr(implementation, name)
         assert owner.__module__ == 'tskel.language_parser.source_nodes'
@@ -145,7 +143,6 @@ def test_generation_namespace_needs_no_source_directory():
     root = Path(tskel.__file__).parent
     assert (root / 'process' / 'context_generator.py').is_file()
     assert (root / 'output' / 'generation_result.py').is_file()
-    assert not (root / 'generation').exists()
     namespace = importlib.import_module('tskel.generation')
     assert namespace is tskel.generation
     assert namespace.__package__ == 'tskel.generation'

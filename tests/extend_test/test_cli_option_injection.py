@@ -107,7 +107,7 @@ def test_library_help_is_silent(flag, tmp_path, monkeypatch, capsys):
     for function in ('parse_configuration', 'generate_from_args'):
         with pytest.raises(_public('CliHelpRequested')) as error:
             _public(function)([flag])
-        assert '--file' in error.value.help_text
+        assert '--output' in error.value.help_text
     assert capsys.readouterr() == ('', '')
 
 
@@ -219,7 +219,7 @@ def test_cli_main_handles_argument_errors_and_help(capsys):
     assert 'usage: tskel' in captured.err
     cli.main(['--help'])
     captured = capsys.readouterr()
-    assert '--file' in captured.out
+    assert '--output' in captured.out
     assert captured.err == ''
 
 

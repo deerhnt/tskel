@@ -1,7 +1,6 @@
 """C-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_c as tsc
 
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
@@ -18,6 +17,7 @@ class CHandler(LanguageHandler):
     """Handles .c and .h: function definitions and struct/union/enum containers."""
 
     EXTENSIONS = ('c', 'h')
+    GRAMMAR_MODULE = "tree_sitter_c"
 
     STYLE = LanguageStyle(
         "c",
@@ -31,7 +31,6 @@ class CHandler(LanguageHandler):
     def __init__(
         self,
         extension: str = 'c',
-        language_fn=tsc.language,
         class_types: set[str] | None = None,
         function_types: set[str] | None = None,
         extensions: tuple[str, ...] | None = None,
@@ -39,7 +38,6 @@ class CHandler(LanguageHandler):
     ) -> None:
         super().__init__(
             extension,
-            language_fn,
             class_types if class_types is not None else set(_C_CONTAINER_KINDS),
             function_types if function_types is not None else {'function_definition'},
             extensions=extensions,

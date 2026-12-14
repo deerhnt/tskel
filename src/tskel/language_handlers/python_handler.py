@@ -4,7 +4,6 @@ from ast import literal_eval
 import re
 
 from tree_sitter import Node
-import tree_sitter_python as tspython
 
 from ..models import MemberDeclaration
 from ..language_parser.language_styles import LanguageStyle
@@ -35,6 +34,7 @@ class PythonHandler(LanguageHandler):
     """Handles .py: PEP 3107 typed annotations, __main__ entry detection."""
 
     EXTENSIONS = ('py', 'py3')
+    GRAMMAR_MODULE = "tree_sitter_python"
 
     INSTANCE_FIELD_PATTERN = 'self\\.[\\w$]+'
 
@@ -57,7 +57,6 @@ class PythonHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'py',
-            tspython.language,
             {'class_definition'},
             {'function_definition'},
             extensions=self.EXTENSIONS,

@@ -126,7 +126,7 @@ assert generator.generate_with_report(["."]).processed_file_count == 0
 try:
     parse_configuration(["--help"])
 except CliHelpRequested as error:
-    assert "--file" in error.help_text
+    assert "--output" in error.help_text
 else:
     raise AssertionError("Help must raise the public help exception")
 ''',

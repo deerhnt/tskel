@@ -1,7 +1,6 @@
 """Swift-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_swift as tsswift
 
 from ..models import MemberDeclaration
 from ..language_parser.language_styles import LanguageStyle
@@ -36,6 +35,7 @@ class SwiftHandler(LanguageHandler):
     """Handles .swift: classes, structs, enums, protocols, initializers, and extension methods."""
 
     EXTENSIONS = ('swift',)
+    GRAMMAR_MODULE = "tree_sitter_swift"
 
     INSTANCE_FIELD_PATTERN = 'self\\.[\\w$]+'
 
@@ -53,7 +53,6 @@ class SwiftHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'swift',
-            tsswift.language,
             {'class_declaration', 'protocol_declaration'},
             {'function_declaration', 'protocol_function_declaration', 'init_declaration'},
         )

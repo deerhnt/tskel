@@ -25,7 +25,7 @@ def test_segment_selects_default_file(tmp_path: Path, monkeypatch, capsys, args:
     cli.main(['sample.py', *args])
 
     output = capsys.readouterr()
-    assert output.err.startswith('Automatically enabled --file .tskel.txt because --segment was specified.\n\n')
+    assert output.err.startswith('Automatically enabled --output .tskel.txt because --segment was specified.\n\n')
     assert 'Completed generating the code outline.' in output.err
     assert 'Output file: .tskel.txt' in output.out
     assert 'Automatically' not in output.out
@@ -125,7 +125,7 @@ def test_auto_file_uses_selected_format(tmp_path: Path, monkeypatch, capsys, out
 
     output = capsys.readouterr()
     assert (tmp_path / f'.tskel.{extension}').is_file()
-    assert output.err.startswith(f'Automatically enabled --file .tskel.{extension}')
+    assert output.err.startswith(f'Automatically enabled --output .tskel.{extension}')
     if depth == 'file':
         assert (tmp_path / '.tskel' / f'sample.py.{extension}').is_file()
         assert f'.tskel/sample.py.{extension}' in (tmp_path / f'.tskel.{extension}').read_text(encoding='utf-8')

@@ -37,8 +37,8 @@ such as `def label(value: int) -> str:`.
 ## Narrow a directory in two steps
 
 ```sh
-tskel examples/styles --glob='*.py'
-tskel examples/styles --glob='*.java'
+tskel examples/styles --include='*.py'
+tskel examples/styles --include='*.java'
 ```
 
 The first command selects `repo.py`. The second selects neither file because

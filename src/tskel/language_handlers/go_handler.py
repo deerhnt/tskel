@@ -1,7 +1,6 @@
 """Go-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_go as tsgo
 
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
@@ -11,6 +10,7 @@ class GoHandler(LanguageHandler):
     """Handles .go: structs, interfaces, functions, and owner-qualified receiver methods."""
 
     EXTENSIONS = ('go',)
+    GRAMMAR_MODULE = "tree_sitter_go"
 
     STYLE = LanguageStyle(
         "go", "func ",
@@ -23,7 +23,6 @@ class GoHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'go',
-            tsgo.language,
             {'type_spec'},
             {'function_declaration', 'method_declaration', 'method_elem'},
         )

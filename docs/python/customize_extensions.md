@@ -25,7 +25,7 @@ module use. All commands below run from an installed repository checkout.
 Pass one extension instance per keyword. Omission uses standard behavior; no
 no-op object is required. An instance is reused during sequential processing.
 
-Custom commands can forward repeatable `--glob`
+Custom commands can forward repeatable `--include`
 through the same shared parser. YAML `globs` and CLI patterns are merged normally.
 Selection uses glob first, regex second, then the current Gitignore rules.
 Direct `ContextGenerator(globs=...)` also supports this selection. A supplied
@@ -181,7 +181,7 @@ generation = generate_from_args(
 ```
 
 This continues the definitions above. The call reads configuration and source
-files but does not display or save its result. `--file` still affects CLI-style
+files but does not display or save its result. `--output` still affects CLI-style
 segmentation and link preparation. Extensions may perform explicit side effects,
 such as the AST printing example.
 

@@ -1,7 +1,6 @@
 """Rust-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_rust as tsrust
 
 from ..models import MemberDeclaration
 from ..language_parser.language_styles import LanguageStyle
@@ -19,6 +18,7 @@ class RustHandler(LanguageHandler):
     """Handles .rs: structs, enums, traits, functions, and owner-qualified impl methods."""
 
     EXTENSIONS = ('rs',)
+    GRAMMAR_MODULE = "tree_sitter_rust"
 
     STYLE = LanguageStyle(
         "rust", "fn ",
@@ -32,7 +32,6 @@ class RustHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'rs',
-            tsrust.language,
             set(_RUST_CONTAINER_KINDS),
             {'function_item', 'function_signature_item'},
         )

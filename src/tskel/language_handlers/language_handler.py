@@ -1,8 +1,9 @@
 """Grammar configuration and declaration assembly for language adapters."""
 
-from dataclasses import replace
-
 from abc import ABC, abstractmethod
+from dataclasses import replace
+from importlib import import_module
+from types import ModuleType
 from typing import ClassVar
 
 from tree_sitter import Language, Parser, Node
@@ -20,7 +21,11 @@ class LanguageHandler(LanguageSyntax, ABC):
 
     STYLE: ClassVar[LanguageStyle]
     EXTENSIONS: ClassVar[tuple[str, ...]] = ()
+    GRAMMAR_MODULE: ClassVar[str]
+    GRAMMAR_FUNCTION: ClassVar[str] = "language"
+    OPTIONAL_GRAMMAR: ClassVar[bool] = False
     SIMPLE_MEMBER_OFFSET: ClassVar[int] = 0
+    missing_grammar: str | None = None
 
     supports_class_relations: ClassVar[bool] = True
 
@@ -32,7 +37,6 @@ class LanguageHandler(LanguageSyntax, ABC):
     def __init__(
         self,
         extension: str,
-        language_fn,
         class_types: set[str],
         function_types: set[str],
         extensions: tuple[str, ...] | None = None,
@@ -44,11 +48,32 @@ class LanguageHandler(LanguageSyntax, ABC):
         self._discovery_extensions = (
             discovery_extensions if discovery_extensions is not None else self._extensions
         )
-        language = Language(language_fn())
-        self._parser = Parser(language)
         self._class_types = set(class_types)
         self._function_types = set(function_types)
+        language = self._load_language(self.GRAMMAR_MODULE, self.GRAMMAR_FUNCTION)
+        if language is None:
+            self._parser = None
+            self._comment_types = set()
+            return
+        self._parser = Parser(language)
         self._comment_types = self._discover_comment_node_types(language)
+
+    def _import_grammar(self, module_name: str) -> ModuleType | None:
+        """Import a grammar binding, recording missing_grammar when optional."""
+        try:
+            return import_module(module_name)
+        except ModuleNotFoundError as exc:
+            if exc.name != module_name or not self.OPTIONAL_GRAMMAR:
+                raise
+            self.missing_grammar = module_name.replace("_", "-")
+            return None
+
+    def _load_language(self, module_name: str, function_name: str = "language") -> Language | None:
+        """Import the requested grammar binding and construct its language."""
+        module = self._import_grammar(module_name)
+        if module is None:
+            return None
+        return Language(getattr(module, function_name)())
 
 
     @property
@@ -282,6 +307,10 @@ class LanguageHandler(LanguageSyntax, ABC):
         return node
 
     def get_parser(self) -> Parser:
+        if self._parser is None:
+            raise RuntimeError(
+                f"Grammar package is not installed. Install it with: pip install {self.missing_grammar}"
+            )
         return self._parser
 
     @property

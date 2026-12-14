@@ -61,7 +61,7 @@ class CliOutput:
             )
             if config.file_auto_enabled:
                 status = (
-                    f"Automatically enabled --file {config.file} because --segment was specified.\n\n"
+                    f"Automatically enabled --output {config.file} because --segment was specified.\n\n"
                     + status
                 )
             print(status.rstrip("\r\n"), file=sys.stderr, end="\n\n", flush=True)

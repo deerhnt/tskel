@@ -18,7 +18,7 @@ tskel examples/styles/repo.py --json | tskel-report
 Save the JSON first when you want to keep it for later use:
 
 ```sh
-tskel --json --config=examples/output_formats/settings.json --file=outline.json
+tskel --json --config=examples/output_formats/settings.json --output=outline.json
 tskel-report outline.json
 ```
 

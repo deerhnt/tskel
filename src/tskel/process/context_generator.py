@@ -1,6 +1,7 @@
 """Context generation orchestration."""
 
 import os
+import sys
 from collections.abc import Callable
 from difflib import SequenceMatcher
 from typing import Literal
@@ -175,11 +176,21 @@ class ContextGenerator:
         if not self._handlers:
             return []
         processors: dict[int, FileProcessor] = {}
+        warned: set[str] = set()
         extracted: list[tuple[ExtractionResult, str]] = []
         for path in files:
             extension = os.path.splitext(path)[1].lower()
             handler = self._handlers.get(extension)
             if handler is None:
+                continue
+            if handler.missing_grammar is not None:
+                if handler.missing_grammar not in warned:
+                    warned.add(handler.missing_grammar)
+                    print(
+                        f"Warning: skipping {extension} files. Install the grammar with: "
+                        f"pip install {handler.missing_grammar}",
+                        file=sys.stderr,
+                    )
                 continue
             processor = processors.get(id(handler))
             if processor is None:

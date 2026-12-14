@@ -2,7 +2,7 @@
 
 Examples:
     tskel src --lang py
-    tskel src --file context.txt
+    tskel src --output context.txt
 """
 
 import argparse

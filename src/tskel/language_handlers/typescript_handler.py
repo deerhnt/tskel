@@ -1,7 +1,6 @@
 """TypeScript-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_typescript as tstypescript
 
 from .ecmascript_handler import EcmaScriptHandler, JavaScriptStyle
 
@@ -10,6 +9,8 @@ class TypeScriptHandler(EcmaScriptHandler):
     """Handles .ts: TypeScript native type annotations via type_annotation nodes."""
 
     EXTENSIONS = ('ts',)
+    GRAMMAR_MODULE = "tree_sitter_typescript"
+    GRAMMAR_FUNCTION = "language_typescript"
 
     STYLE = JavaScriptStyle(
         "typescript", "function ",
@@ -19,14 +20,9 @@ class TypeScriptHandler(EcmaScriptHandler):
     )
 
 
-    def __init__(
-        self,
-        extension: str = 'ts',
-        language_fn=tstypescript.language_typescript,
-    ) -> None:
+    def __init__(self, extension: str = 'ts') -> None:
         super().__init__(
             extension,
-            language_fn,
             {'class_declaration', 'abstract_class_declaration', 'interface_declaration'},
             {'function_declaration', 'method_definition', 'abstract_method_signature', 'method_signature'},
             extensions=(extension,),

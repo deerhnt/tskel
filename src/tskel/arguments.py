@@ -14,8 +14,12 @@ Usage examples:
     tskel examples --json=compact
 
     # Write to the format default or a chosen filename
-    tskel /path/to/project --file
-    tskel /path/to/project --file context.txt
+    tskel /path/to/project --output
+    tskel /path/to/project --output context.txt
+
+    Place bare --output, --segment, --comment, or --gitignore after paths,
+    or use -- before paths (for example, tskel -o -- src/).
+    Short aliases follow the same rule.
 
 """
 
@@ -115,35 +119,41 @@ class ArgumentParserBuilder:
 
     def _add_output_arguments(self, parser: argparse.ArgumentParser) -> None:
         """Register output arguments on the parser."""
-        parser.add_argument("--quiet", action="store_true", default=None,
+        parser.add_argument("-q", "--quiet", action="store_true", default=None,
                             help="Suppress command messages and write summaries; keep generated output, errors, and help.")
         parser.add_argument("--color", action="store_true", default=None,
                     help="Color text outlines on stdout, including redirected output; files stay plain.")
-        parser.add_argument("--format", choices=tuple(OUTPUT_EXTENSIONS), default=None,
+        parser.add_argument("-f", "--format", choices=tuple(OUTPUT_EXTENSIONS), default=None,
                             help="Document syntax (default: text): " + ", ".join(OUTPUT_EXTENSIONS) + ".")
         parser.add_argument(
-            "--json", "--json=compact", dest="format", action="store_const", const=_JSON_COMPACT_FORMAT,
+            "-j", "--json", dest="format", action="store_const", const=_JSON_COMPACT_FORMAT,
             help="Select compact JSON. Use --json=pretty for two-space indentation.",
         )
         parser.add_argument(
-            "--json=pretty", dest="format", action="store_const", const="json",
+            "-j=compact", "--json=compact", dest="format", action="store_const", const=_JSON_COMPACT_FORMAT,
             help=argparse.SUPPRESS,
         )
         parser.add_argument(
-            "--json_level", "--json-level", type=int, choices=JSON_LEVELS, metavar="LEVEL",
-            help=f"JSON detail: 1-2 summary, 3-4 declaration details, 5 complete (default: {DEFAULT_JSON_LEVEL}).",
+            "-j=pretty", "--json=pretty", dest="format", action="store_const", const="json",
+            help=argparse.SUPPRESS,
         )
         parser.add_argument(
-            "--file",
+            "-d", "--detail", dest="json_level", type=int, choices=JSON_LEVELS, metavar="LEVEL",
+            help=f"JSON detail: 1-2 summary, 3-4 declaration details, 5 complete (default: {DEFAULT_JSON_LEVEL}).",
+        )
+        parser.add_argument("--json_level", "--json-level", type=int, choices=JSON_LEVELS, help=argparse.SUPPRESS)
+        parser.add_argument(
+            "-o", "--output", dest="file",
             metavar="FILE",
             nargs="?",
             const="",
-            help=(f"Write output to FILE. Bare --file or --file 1 uses the format default "
+            help=(f"Write output to FILE. Bare --output or --output 1 uses the format default "
                   f"({DEFAULT_OUTPUT_FILE} for text); the value true also selects it. "
                   "Other values are filenames."),
         )
+        parser.add_argument("--file", nargs="?", const="", help=argparse.SUPPRESS)
         parser.add_argument(
-            "--segment",
+            "-s", "--segment",
             nargs="?",
             const=Segment.DEPTH_1,
             type=_parse_segment,
@@ -154,24 +164,24 @@ class ArgumentParserBuilder:
 
     def _add_language_arguments(self, parser: argparse.ArgumentParser) -> None:
         """Register language arguments on the parser."""
-        parser.add_argument("--style", choices=STYLE_NAMES, default=None,
+        parser.add_argument("-S", "--style", choices=STYLE_NAMES, default=None,
                             help="Signature language style; auto follows the selected parser for each file.")
         parser.add_argument(
-            "--lang", metavar="LANG", help="Activate only the handler for the given language extension (e.g. py, js, php)."
+            "-l", "--lang", metavar="LANG", help="Activate only the handler for the given language extension (e.g. py, js, php)."
         )
         parser.add_argument(
-            "--public_only",
-            "--public-only",
+            "-P", "--public-only",
             dest="public_only",
             action="store_true",
             default=None,
             help="Emit only public class methods and constructors (default: false).",
         )
+        parser.add_argument("--public_only", action="store_true", default=None, help=argparse.SUPPRESS)
 
     def _add_comment_arguments(self, parser: argparse.ArgumentParser) -> None:
         """Register comment arguments on the parser."""
         parser.add_argument(
-            "--comment",
+            "-C", "--comment",
             dest="enable_comment",
             nargs="?",
             const=True,
@@ -181,17 +191,18 @@ class ArgumentParserBuilder:
             help="Include documentation comments (default: true).",
         )
         parser.add_argument(
-            "--comment_scope",
+            "--comment-scope",
             action="append",
             metavar="SCOPE",
             default=None,
             help="Documentation-comment scope: global, class, method, or all. Can be repeated.",
         )
+        parser.add_argument("--comment_scope", action="append", help=argparse.SUPPRESS)
 
     def _add_filter_arguments(self, parser: argparse.ArgumentParser) -> None:
         """Register filter arguments on the parser."""
         parser.add_argument(
-            "--gitignore",
+            "-g", "--gitignore",
             nargs="?",
             const=True,
             type=_parse_bool,
@@ -199,29 +210,32 @@ class ArgumentParserBuilder:
             default=None,
             help="Apply root and nested .gitignore filtering during directory traversal (default: true).",
         )
-        parser.add_argument("--config", metavar="FILE", help="Load settings from a YAML configuration file.")
+        parser.add_argument("-c", "--config", metavar="FILE", help="Load settings from a YAML or JSON configuration file.")
         parser.add_argument(
-            "--exclude",
+            "-x", "--exclude",
             metavar="PATTERN",
             action="append",
             dest="excludes",
             help='Regex pattern to exclude files/dirs by path. Can be specified multiple times. e.g. "abc", "(abc1|abc2)"',
         )
         parser.add_argument(
-            "--glob",
+            "-i", "--include",
             metavar="PATTERN",
             action="append",
             dest="globs",
             help="Include relative paths matching a quoted wildcard before exclusions. Repeat for OR; * matches /.",
         )
         parser.add_argument(
-            "--filter",
+            "-m", "--match",
             metavar="TEXT|/REGEX/[i]",
             action="append",
             dest="content_filters",
             type=_parse_filter,
             help="Keep files whose class/method/global-function names or comments match text or /regex/.",
         )
+        parser.add_argument("--glob", dest="globs", action="append", help=argparse.SUPPRESS)
+        parser.add_argument("--filter", dest="content_filters", action="append", type=_parse_filter,
+                            help=argparse.SUPPRESS)
         parser.add_argument(
             "--regexp",
             "-e",
@@ -229,7 +243,7 @@ class ArgumentParserBuilder:
             action="append",
             dest="content_regexps",
             type=_parse_regexp,
-            help="Keep files whose class/method/global-function names or comments match this regex.",
+            help=argparse.SUPPRESS,
         )
 
 

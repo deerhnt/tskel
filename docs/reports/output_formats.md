@@ -11,7 +11,7 @@ Run the examples from the `tskel` project directory after following
 Use the output format to select the kind of document and use the style to
 control how declaration signatures are written.
 
-| `--format` | Use | Default filename with `--file` |
+| `--format` | Use | Default filename with `--output` |
 | --- | --- | --- |
 | [`text`](#text-output) | Read a source outline with signatures, comments, and selected evidence. | `.tskel.txt` |
 | [`plantuml`](#plantuml-output) | Generate PlantUML class-diagram source for a PlantUML renderer. | `.tskel.puml` |
@@ -210,18 +210,18 @@ Every styled line ends with a reset.
 Color is disabled by default and has no YAML setting. `--quiet` hides command
 messages without hiding requested colors. Explicit `--color` also emits ANSI
 codes when stdout is redirected; omit it when saving redirected plain text.
-Status, help, errors, and destination summaries stay plain. `--file` always
+Status, help, errors, and destination summaries stay plain. `--output` always
 saves plain content, including segmented files. JSON, PlantUML, Mermaid,
 library results, and output-transform inputs remain free of CLI color codes.
 
 ## Save output
 
 Without a setting that selects a file, stdout contains only the generated
-document. Operational messages and source statistics go to stderr. `--file`
+document. Operational messages and source statistics go to stderr. `--output`
 saves the document, then sends its destination summary to stdout after the
 stderr message block. See [Output streams](#output-streams-and-exit-status).
-Bare `--file` or `--file=1` selects the format default;
-`--file=FILE` selects a filename. YAML uses `file: false`, `file: true`, or
+Bare `--output` or `--output=1` selects the format default;
+`--output=FILE` selects a filename. YAML uses `file: false`, `file: true`, or
 a filename. The checkout's root configuration uses application defaults,
 including display output.
 
@@ -229,7 +229,7 @@ Create a disposable destination and save the outline:
 
 ```sh
 work_dir=$(mktemp -d)
-tskel examples/basic/sample.py --file="$work_dir/context.txt"
+tskel examples/basic/sample.py --output="$work_dir/context.txt"
 ```
 
 The file `$work_dir/context.txt` contains the document without the status
@@ -243,7 +243,7 @@ The completion message is `Completed generating the code outline.`.
 
 Redirected stdout and stderr use UTF-8, including on Windows. For example,
 `tskel src > outline.txt` preserves Unicode comments and declarations without
-depending on the system code page. Files saved with `--file` also use UTF-8.
+depending on the system code page. Files saved with `--output` also use UTF-8.
 Terminal output keeps the terminal's encoding.
 
 | Mode | Stderr: first block | Stdout: second block |
@@ -305,7 +305,7 @@ For example, redirect only the generated diagram while keeping messages visible:
 tskel examples/basic/sample.py --format=mermaid > classes.mmd
 ```
 
-The redirected file begins with `classDiagram`. When using `--file`, stdout
+The redirected file begins with `classDiagram`. When using `--output`, stdout
 instead describes the saved files. Return-only Python APIs do not print either
 block; see [Python Integration](../python/customize_python.md).
 
@@ -324,7 +324,7 @@ Or set the same default in YAML:
 quiet: true
 ```
 
-Quiet mode also hides the stdout write summary. With `--quiet --file`, files
+Quiet mode also hides the stdout write summary. With `--quiet --output`, files
 are generated normally and successful runs produce no command output. Errors
 and explicitly requested help remain visible; success/failure exit codes do
 not change. `--quiet` is a flag without a value. Its omission preserves YAML;
@@ -349,7 +349,7 @@ tskel examples --segment=1
 
 The command writes `.tskel.txt` as the index and writes directory outlines
 such as `.tskel/styles.txt`. These destinations are overwritten if they already
-exist. Use `--file=index.txt` to choose another index filename.
+exist. Use `--output=index.txt` to choose another index filename.
 
 An explicit `--segment` also enables default file output if no destination is
 selected, including when YAML has `file: false`. Existing destinations are
@@ -367,7 +367,7 @@ Use `--segment=file` to write a separate partition for each selected source:
 
 ```sh
 tskel examples --segment=file
-tskel examples --segment=file --file=index.txt
+tskel examples --segment=file --output=index.txt
 ```
 
 The first command writes `.tskel.txt` as the index; the second writes `index.txt`

@@ -69,7 +69,7 @@ def test_extension_sample_help(program, tmp_path):
     assert (EXAMPLES / (program + '.py')).is_file(), f'Extension sample missing: {program}'
     result = _run(program, ['--help'], tmp_path)
     assert result.returncode == 0, result.stderr
-    assert '--file' in result.stdout
+    assert '--output' in result.stdout
     assert result.stderr == ''
 
 

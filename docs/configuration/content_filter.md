@@ -2,37 +2,37 @@
 
 [Documentation](../README.md) / [Configuration](configuration.md) / Content filters
 
-## What `--filter` does
+## What `--match` does
 
-`--filter` keeps only files that contain matching source content. It searches
+`--match` keeps only files that contain matching source content. It searches
 class names, method names, global function names, comments, and docstrings.
 It does not remove declarations from a matching file and does not filter by
 filename.
 
 ```sh
-tskel src --filter="Calculator"
+tskel src --match="Calculator"
 ```
 
 This command searches each eligible source file. If one file contains a class,
 method, global function, comment, or docstring containing `Calculator`, that
 whole file is rendered normally. Files with no match are omitted.
 
-The same content-filter feature has two explicit regular-expression spellings:
+Legacy scripts can also pass a complete Python regex with
 `--regexp` and `-e`.
 
 ## Arguments
 
 | Argument | Meaning | Repeating |
 | --- | --- | --- |
-| `--filter=TEXT` | Case-insensitive literal text. A `/PATTERN/[i]` value selects regular-expression mode. | Yes; values use OR |
+| `--match=TEXT` | Case-insensitive literal text. A `/PATTERN/[i]` value selects regular-expression mode. | Yes; values use OR |
 | `--regexp=REGEX` | Complete Python regular expression. Case-sensitive unless the pattern enables a flag. | Yes; values use OR |
 | `-e REGEX` | Short alias for `--regexp`. | Yes; values use OR |
 
-All three spellings share one filter group. The following command keeps a file
+All queries share one filter group. The following command keeps a file
 if either the plain text query or the explicit regular expression matches:
 
 ```sh
-tskel src --filter="service" -e "(handler|worker)"
+tskel src --match="service" --match="/(handler|worker)/"
 ```
 
 The options run as a final file-level test after path selection:
@@ -51,11 +51,11 @@ main difference from a declaration or line search.
 ### Syntax examples
 
 ```sh
---filter="Repo"              # Case-insensitive literal
---filter="/Repo/"            # Case-sensitive regular expression
---filter="/repo/i"           # Case-insensitive regular expression
---regexp="(?i)repo"          # Explicit Python regular expression
--e "Repo|Service"            # Short alias for --regexp
+--match="Repo"              # Case-insensitive literal
+--match="/Repo/"            # Case-sensitive regular expression
+--match="/repo/i"           # Case-insensitive regular expression
+--match="/(?i)repo/"         # Regular expression with an inline flag
+-m "/Repo|Service/"          # Short alias for --match
 ```
 
 ## Search targets
@@ -72,41 +72,32 @@ function names, or ordinary string literals.
 
 | Source value | Example query | Result |
 | --- | --- | --- |
-| `class AbcService` | `--filter="abcservice"` | Match |
-| `def load_item(...)` in a class | `--filter="item"` | Match |
-| `def greet(...)` at module level | `--filter="greet"` | Match |
-| Comment `Handles ABC data` | `--filter="abc"` | Match |
-| Filename `abc_service.py` only | `--filter="abc"` | No match |
-| String `"abc-service"` only | `--filter="abc"` | No match |
-| Signature parameter `request_timeout` only | `--filter="request"` | No match |
+| `class AbcService` | `--match="abcservice"` | Match |
+| `def load_item(...)` in a class | `--match="item"` | Match |
+| `def greet(...)` at module level | `--match="greet"` | Match |
+| Comment `Handles ABC data` | `--match="abc"` | Match |
+| Filename `abc_service.py` only | `--match="abc"` | No match |
+| String `"abc-service"` only | `--match="abc"` | No match |
+| Signature parameter `request_timeout` only | `--match="request"` | No match |
 
 ## Regular expressions
 
-Use slash delimiters with `--filter`. The trailing `i` flag enables
+Use slash delimiters with `--match`. The trailing `i` flag enables
 case-insensitive matching; no other slash-delimited flags are accepted.
 
 ```sh
-tskel src --filter="/abc.test/"
-tskel src --filter="/abc.test/i"
-tskel src --filter="/(abc|xyz)/i"
+tskel src --match="/abc.test/"
+tskel src --match="/abc.test/i"
+tskel src --match="/(abc|xyz)/i"
 ```
 
-`--regexp` and `-e` accept a complete Python regular expression without slash
-delimiters. Matching is case-sensitive unless the pattern enables its own
-inline flags.
+Use inline Python flags inside the delimiters, for example
+`--match="/(?m)^service/"`. Legacy `--regexp` and `-e` still accept a complete
+Python regular expression without slash delimiters.
 
-```sh
-tskel src --regexp="(abc|xyz)"
-tskel src -e "(abc|xyz)"
-```
-
-Repeat any combination of these options. The values are alternatives: a file is
+Repeat `--match` to combine queries. The values are alternatives: a file is
 kept when any query matches. Invalid regular expressions fail before files are
 processed.
-
-Use the slash form for short command-line patterns with the simple `i` flag.
-Use `--regexp` or `-e` when you need Python regex syntax such as `(?i)`, `(?m)`,
-or a pattern containing slash characters.
 
 Unsupported trailing slash flags are errors. Invalid Python regular expressions
 are rejected before source files are processed. A leading slash without a
@@ -124,10 +115,10 @@ which source values are searched. A hidden standalone comment or module
 docstring can therefore retain a file.
 
 ```sh
-tskel src --glob="*.py" --filter="/service/i"
+tskel src --include="*.py" --match="/service/i"
 ```
 
-Here `--glob` selects Python paths first. The content filter then retains only
+Here `--include` selects Python paths first. The content filter then retains only
 matching Python files. `--exclude`, built-in exclusions, and Gitignore continue
 to apply independently.
 
@@ -151,8 +142,8 @@ These examples were run against the checked-in `examples` directory on
 ### Match a class name
 
 ```sh
-python -m tskel.cli examples/basic --glob="*.py" \
-  --filter="calculator" --quiet --comment=0
+python -m tskel.cli examples/basic --include="*.py" \
+  --match="calculator" --quiet --comment=0
 ```
 
 Result excerpt:
@@ -177,8 +168,8 @@ members of `Calculator`.
 ### Match a method name
 
 ```sh
-python -m tskel.cli examples/basic --glob="*.py" \
-  --filter="calculate" --quiet --comment=0
+python -m tskel.cli examples/basic --include="*.py" \
+  --match="calculate" --quiet --comment=0
 ```
 
 Result excerpt:
@@ -197,8 +188,8 @@ matching method.
 ### Match a global function name
 
 ```sh
-python -m tskel.cli examples/basic --glob="*.py" \
-  --filter="greet" --quiet --comment=0
+python -m tskel.cli examples/basic --include="*.py" \
+  --match="greet" --quiet --comment=0
 ```
 
 Result excerpt:
@@ -219,8 +210,8 @@ method examples, the complete file remains in the result.
 ### Match comment text
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  --filter="store a value" --quiet
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="store a value" --quiet
 ```
 
 Observed result:
@@ -240,8 +231,8 @@ class Repo:
 ### Search a hidden comment
 
 ```sh
-python -m tskel.cli examples/basic --glob="*.py" \
-  --filter="float multiplication" --quiet --comment=0
+python -m tskel.cli examples/basic --include="*.py" \
+  --match="float multiplication" --quiet --comment=0
 ```
 
 Result excerpt:
@@ -259,16 +250,16 @@ The comment is searchable even though `--comment=0` hides it from stdout.
 ### Compare regular-expression case handling
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  --filter="/repo/" --quiet --comment=0
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="/repo/" --quiet --comment=0
 ```
 
 This command produces no stdout and exits with status 0. The target is `Repo`,
 so case-sensitive `/repo/` does not match.
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  --filter="/repo/i" --quiet --comment=0
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="/repo/i" --quiet --comment=0
 ```
 
 Result:
@@ -285,8 +276,8 @@ The `i` flag makes the same class name match.
 ### Do not search a filename
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  --filter="repo.py" --quiet --comment=0
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="repo.py" --quiet --comment=0
 ```
 
 Observed result:
@@ -301,8 +292,8 @@ so the file is omitted.
 ### Do not search an ordinary string
 
 ```sh
-python -m tskel.cli examples/basic --glob="*.py" \
-  --filter="legacy-service" --quiet --comment=0
+python -m tskel.cli examples/basic --include="*.py" \
+  --match="legacy-service" --quiet --comment=0
 ```
 
 Observed result:
@@ -314,26 +305,26 @@ Observed result:
 The exit status is 0. `legacy-service` appears in a Python string assigned to
 `legacy_client`; ordinary strings are not searchable.
 
-### Use `-e`, `--regexp`, and OR combination
+### Combine multiple queries
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  -e "(missing|Repo)" --quiet --comment=0
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="/(missing|Repo)/" --quiet --comment=0
 ```
 
 The command retains `repo.py` because the `Repo` alternative matches.
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  --regexp="(?i)(missing|repo)" --quiet --comment=0
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="/(?i)(missing|repo)/" --quiet --comment=0
 ```
 
 This produces the same `repo.py` outline. The inline `(?i)` flag controls
 case-insensitive matching for the explicit regex.
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  --filter="missing" -e "(?i)Repo" --quiet --comment=0
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="missing" --match="/Repo/i" --quiet --comment=0
 ```
 
 Observed stdout begins with:
@@ -350,8 +341,8 @@ after the plain filter misses.
 ### Use content filters with JSON
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  --filter="repo" --json=compact --quiet --comment=0
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="repo" --json=compact --quiet --comment=0
 ```
 
 Result excerpt:
@@ -376,14 +367,14 @@ present; non-matching files do not appear in the `files` array.
 ### Observe an invalid regular expression
 
 ```sh
-python -m tskel.cli examples/styles --glob="*.py" \
-  --filter="/(/" --quiet --comment=0
+python -m tskel.cli examples/styles --include="*.py" \
+  --match="/(/" --quiet --comment=0
 ```
 
 Observed stderr:
 
 ```text
-tskel: error: argument --filter: missing ), unterminated subpattern at position 0
+tskel: error: argument --match: missing ), unterminated subpattern at position 0
 ```
 
 The exit status is 2, and no source outline is produced.
@@ -394,10 +385,10 @@ The exit status is 2, and no source outline is produced.
 
 Check these points in order:
 
-1. Confirm `--glob`, `--exclude`, Gitignore, and `--lang` allow the file.
+1. Confirm `--include`, `--exclude`, Gitignore, and `--lang` allow the file.
 2. Confirm the query appears in a class name, method name, global function name,
    comment, or docstring.
-3. Use a plain `--filter` for case-insensitive text.
+3. Use a plain `--match` for case-insensitive text.
 4. Add `i` to slash-delimited regex, for example `/repo/i`.
 5. Remember that filenames, local functions, signatures, and ordinary strings
    do not match.
@@ -417,10 +408,10 @@ not search targets.
 
 | Feature | Selects by | Unit removed from output |
 | --- | --- | --- |
-| `--glob` | Relative path wildcard | File |
+| `--include` | Relative path wildcard | File |
 | `--exclude` | Relative path regex | File |
 | Gitignore | Gitignore path rules | File or directory subtree |
-| `--filter`, `--regexp`, `-e` | Parsed source content | Whole file |
+| `--match`, `--regexp`, `-e` | Parsed source content | Whole file |
 | `--public-only` | Method visibility | Declaration inside a retained file |
 | `--comment=0` | Comment presentation | Comment inside a retained file |
 
@@ -437,7 +428,7 @@ regexps:
   - '(handler|worker)'
 ```
 
-`filters` uses the same literal and `/pattern/i` rules as `--filter`.
+`filters` uses the same literal and `/pattern/i` rules as `--match`.
 `regexps` contains complete Python regular expressions like `--regexp` and
 `-e`. Both keys default to empty lists.
 

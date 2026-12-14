@@ -22,7 +22,7 @@ the project or check those destinations before running them.
 
 `--segment 2` and `--segment file` are also accepted. Explicit `--segment`
 enables the format's default file destination when no destination is selected,
-even for `--segment=0`. An existing `--file` or YAML `file` destination is
+even for `--segment=0`. An existing `--output` or YAML `file` destination is
 preserved. The automatic choice is reported on stderr unless `--quiet` is set.
 
 The `--quiet` option hides status and write summaries, not the saved files.
@@ -233,7 +233,7 @@ read the saved index.
 
 ## Change destinations
 
-Use `--file` to choose the index filename. Set `segment_dir` in a YAML
+Use `--output` to choose the index filename. Set `segment_dir` in a YAML
 configuration to choose the partition directory. Relative paths start at the
 process working directory, not the configuration file's directory.
 
@@ -247,7 +247,7 @@ segment_dir: parts
 Then run:
 
 ```sh
-tskel examples/styles/repo.py --config=segment-example.yaml --segment=file --file=output/index.txt
+tskel examples/styles/repo.py --config=segment-example.yaml --segment=file --output=output/index.txt
 ```
 
 **Result:**

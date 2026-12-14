@@ -147,13 +147,6 @@ def test_report_warns_about_partial_input_and_rejects_wrong_format() -> None:
     assert b'files' in invalid.stderr
 
 
-@pytest.mark.parametrize("option", ["--quiet", "-q"])
-def test_report_rejects_removed_quiet_option(option: str) -> None:
-    result = _report(option, data=b'{"schema_version":2,"files":[]}')
-    assert result.returncode == 2
-    assert b"unrecognized arguments" in result.stderr
-
-
 @pytest.mark.parametrize(("config", "paths", "tab", "kind"), [
     ("examples/find_rules/settings.yaml", ("examples/find_rules/sample.py",), "find", "audit_markers"),
     ("examples/relations/settings.yaml", (), "relation", "call_static"),

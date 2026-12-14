@@ -57,21 +57,21 @@ and lists such as `["src", "tests"]` where a list is required.
 | `format` | `--format` | `text` | `format: mermaid` produces Mermaid source. Values: `text`, `plantuml`, `mermaid`, `json`. |
 | `title` | YAML/JSON only | omitted | A non-empty string adds a heading to text output and `meta.title` to JSON output. |
 | None (CLI only) | `--json`, `--json=compact`, `--json=pretty` | — | Select JSON. Bare `--json` and `--json=compact` use compact output; `--json=pretty` uses two-space indentation. |
-| `json_level` | `--json_level`, `--json-level` | `5` | Integer from 1 to 5. Applies only to JSON output. [Detail levels](../reports/json_format.md#detail-levels) |
+| `json_level` | `--detail` | `5` | Integer from 1 to 5. Applies only to JSON output. [Detail levels](../reports/json_format.md#detail-levels) |
 | `style` | `--style` | `auto` | `style: simple` uses a language-neutral outline; `python` forces Python layout. See [styles](../reports/output_formats.md#choose-a-format-and-style). |
-| `file` | `--file[=FILE]` | `false` | `false` displays; `true` saves to the format default; `file: context.txt` chooses a file. |
+| `file` | `--output[=FILE]` | `false` | `false` displays; `true` saves to the format default; `file: context.txt` chooses a file. |
 | `quiet` | `--quiet` | `false` | `true` hides completion/source messages and write summaries. Generated output, errors, and explicit help remain visible. |
 | `segment` | `--segment[=MODE]` | `0` | Settings accept a maximum directory depth from `0` to `5`. The CLI also accepts `file` for one partition per source file. |
 | `segment_dir` | YAML only | `.tskel` | `segment_dir: parts` places partition files under `parts/`. Ignored with `segment: 0`. |
 | `lang` | `--lang` | `null` | `lang: py` selects the Python handler. `null` uses suffix selection. |
-| `public_only` | `--public-only` or `--public_only` | `false` | `true` restricts class methods and constructors by visibility. The CLI flag accepts no value. |
+| `public_only` | `--public-only` | `false` | `true` restricts class methods and constructors by visibility. The CLI flag accepts no value. |
 | `comment.enable` | `--comment[=BOOL]` | `true` | `false` hides documentation comments. Bare `--comment` enables them. |
-| `comment.scope` | `--comment_scope` | `[all]` | `[class, method]` selects class and method documentation. CLI scopes can be repeated or comma-separated. |
+| `comment.scope` | `--comment-scope` | `[all]` | `[class, method]` selects class and method documentation. CLI scopes can be repeated or comma-separated. |
 | `comment_tag.enable` | YAML only | `true` | `false` hides the built-in comment-tag section. |
 | `comment_tag.disable_lines` | YAML only | `false` | `true` retains tags without `L<number> -` prefixes. |
-| `globs` | `--glob` | `[]` | `globs: ['*.py']` selects wildcard-matching paths. Repeat CLI patterns for OR. |
+| `globs` | `--include` | `[]` | `globs: ['*.py']` selects wildcard-matching paths. Repeat CLI patterns for OR. |
 | `excludes` | `--exclude` | `[]` | `excludes: ['generated/']` excludes matching paths. |
-| `filters` | `--filter` (appends) | `[]` | Plain or slash-delimited class, method, global function, and comment content queries. |
+| `filters` | `--match` (appends) | `[]` | Plain or slash-delimited class, method, global function, and comment content queries. |
 | `regexps` | `--regexp`, `-e` (append) | `[]` | Complete Python regex content queries. See [content filters](content_filter.md). |
 | `disable_gitignore` | `--gitignore[=BOOL]` (inverted) | `false` | `true` disables Gitignore filtering; CLI `--gitignore=0` does the same. |
 | `disable_excludes_default` | YAML only | `false` | `true` disables built-in exclusions; configured exclusions still apply. |
@@ -87,9 +87,9 @@ for targets, display options, disabling, and troubleshooting, or run the
 `--comment` and `--gitignore` accept case-insensitive boolean values: `true`,
 `yes`, `on`, `1`, `t`, or `y` enable them; `false`, `no`, `off`, `0`, `f`, or
 `n` disable them. Omit an option to retain YAML. Bare options enable it.
-`--file` is different: bare `--file` or `--file=1` chooses
+`--output` is different: bare `--output` or `--output=1` chooses
 the format default. The value `true` also selects it; other values are filenames.
-In particular, `--file=0` selects a file named `0`; the value `false` likewise
+In particular, `--output=0` selects a file named `0`; the value `false` likewise
 selects a file named `false`. Use YAML `file: false` to select display. The CLI
 cannot override a YAML `file` filename to display.
 In YAML, leave boolean values unquoted: `file: true` selects the default file,
@@ -100,7 +100,7 @@ The CLI accepts `--json` and `--json=compact` for compact JSON, or
 `--json=pretty` for indented JSON.
 
 Set `"json_level": 3` in a JSON settings file or `json_level: 3` in YAML
-to write declaration details. `--json_level=5` overrides that setting for
+to write declaration details. `--detail=5` overrides that setting for
 one run. [Runnable JSON settings](../../examples/output_formats/settings.json).
 
 With `format: json`, `file: true` selects `.tskel.json`. JSON writes require
@@ -119,7 +119,7 @@ separate output per source, such as `.tskel/basic/sample.py.txt`.
 This filters the [style examples](../../examples/styles/README.md) to Python:
 
 ```sh
-tskel --config=examples/styles/settings.yaml --glob='*.py'
+tskel --config=examples/styles/settings.yaml --include='*.py'
 ```
 
 The stderr status reports one source file and the stdout document has `## repo.py`.
@@ -179,7 +179,7 @@ class RetryPolicy
 
 ## Glob and regex selection
 
-Use quoted `--glob` patterns for wildcard inclusion. They match the complete
+Use quoted `--include` patterns for wildcard inclusion. They match the complete
 relative path, case sensitively, using Python `fnmatchcase()` syntax: `*`, `?`,
 `[abc]`, and `[!abc]`. Paths use `/` on all platforms. Use patterns without a
 leading `./` or absolute root.
@@ -191,8 +191,8 @@ select a root-level `repo.py`. There is no brace expansion or leading `!`
 exclusion rule; a leading `!` is literal.
 
 ```sh
-tskel examples/styles --glob='*.py'
-tskel . --glob='src/*.py' --glob='src/*.js'
+tskel examples/styles --include='*.py'
+tskel . --include='src/*.py' --include='src/*.js'
 ```
 
 For the first command, the displayed outline starts with `## repo.py` and
@@ -209,7 +209,7 @@ are not rejected for failing a filename glob; current exclusion/Gitignore prunin
 still applies. Glob selection cannot override Gitignore. Explicit file
 inputs retain their existing Gitignore bypass and match against their basename.
 
-YAML `globs: ['*.py', '*.js']` supplies the same patterns. CLI `--glob` values
+YAML `globs: ['*.py', '*.js']` supplies the same patterns. CLI `--include` values
 append to that list, as exclusions do. Empty lists impose no glob restriction.
 Nulls, scalar YAML values, non-string items, and empty strings are errors.
 See the [runnable style examples](../../examples/styles/README.md#select-source-paths).
@@ -249,15 +249,15 @@ not use Gitignore rules. Built-in exclusions apply unless YAML sets
 relative to each input root, using `/`. Gitignore still applies independently.
 A single file uses its parent as the matching root.
 
-YAML `filters` and `regexps`, plus repeatable `--filter`, `--regexp`, and `-e`
+YAML `filters` and `regexps`, plus repeatable `--match`, `--regexp`, and `-e`
 values, run after path selection and keep files with matching class, method,
 global function, or comment text. YAML values run first conceptually; CLI values
 are appended, and all values combine with OR. See
 [Content filters](content_filter.md).
 
 Documentation comments are enabled by default. `--comment=0` disables
-them; `--comment=1` enables them. Use `--comment_scope=global,class` or
-repeat `--comment_scope` to select `global`, `class`, `method`, or `all`.
+them; `--comment=1` enables them. Use `--comment-scope=global,class` or
+repeat `--comment-scope` to select `global`, `class`, `method`, or `all`.
 Comment tags and custom search results have separate settings; see
 [Source Inspection](../source_inspection/source_inspection.md).
 

@@ -1,7 +1,6 @@
 """C++-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_cpp as tscpp
 
 from ..models import MemberDeclaration
 from .c_handler import CHandler
@@ -31,6 +30,7 @@ class CppHandler(CHandler):
     """Handles .cpp and .hpp (plus .h with --lang cpp): C++ classes, structs, methods, and constants."""
 
     EXTENSIONS = ('cpp', 'hpp')
+    GRAMMAR_MODULE = "tree_sitter_cpp"
 
     INSTANCE_FIELD_PATTERN = 'this->[\\w$]+'
 
@@ -46,7 +46,6 @@ class CppHandler(CHandler):
     def __init__(self) -> None:
         super().__init__(
             'cpp',
-            tscpp.language,
             class_types=set(_CPP_CONTAINER_KINDS),
             function_types={'function_definition', 'field_declaration', 'declaration'},
             extensions=self.EXTENSIONS,

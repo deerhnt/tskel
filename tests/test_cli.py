@@ -849,7 +849,7 @@ class TestTskelCli(unittest.TestCase):
                 with self.subTest(value=value):
                     result = self._run_cli(source_path, root, f'--comment={value}')
                     self.assertEqual(result.returncode, 2)
-                    self.assertIn('argument --comment: invalid ', result.stderr)
+                    self.assertIn('--comment: invalid ', result.stderr)
                     self.assertIn(repr(value), result.stderr)
                     self.assertEqual(result.stdout, '')
 
@@ -893,7 +893,7 @@ class TestTskelCli(unittest.TestCase):
             root = Path(temp_dir)
             result = self._run_cli(root, root, '--gitignore=invalid')
         self.assertEqual(result.returncode, 2)
-        self.assertIn('argument --gitignore: invalid ', result.stderr)
+        self.assertIn('--gitignore: invalid ', result.stderr)
 
     def test_gitignore_controls_ignored_files(self):
         self._assert_gitignore_controls_ignored_files([

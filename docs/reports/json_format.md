@@ -17,7 +17,7 @@ The JSON document uses schema version 2. Generate it from the project root:
 
 ```sh
 tskel examples/styles/repo.py --json
-tskel examples/styles/repo.py --json --json_level=3 --file=outline.json
+tskel examples/styles/repo.py --json --detail=3 --output=outline.json
 tskel examples/styles/repo.py --json | python -m json.tool
 ```
 
@@ -26,7 +26,7 @@ tskel examples/styles/repo.py --json | python -m json.tool
 When multiple format options are present, the last one wins.
 
 In display mode stdout contains the JSON and stderr contains status messages.
-Use bare `--file` to save to `.tskel.json`, or `--file=FILE` to choose a path.
+Use bare `--output` to save to `.tskel.json`, or `--output=FILE` to choose a path.
 In file mode stdout contains a write summary. `--quiet` suppresses status and
 write summaries. JSON cannot be saved as segmented output. For shared CLI
 behavior, see [Output streams and exit status](output_formats.md#output-streams-and-exit-status).
@@ -50,7 +50,7 @@ settings.
 
 ## Detail levels
 
-Set `--json_level=N`, `--json-level=N`, or `json_level` in settings to an
+Set `--detail=N` or `json_level` in settings to an
 integer from 1 to 5. The default is 5.
 
 | Level | Included fields |
@@ -144,7 +144,7 @@ See [Source inspection](../source_inspection/source_inspection.md#relations) for
 
 Use [tskel-report](html_reports.md) to browse the JSON as an HTML report.
 
-For a small example, run `tskel examples/styles/repo.py --json --json_level=1`.
+For a small example, run `tskel examples/styles/repo.py --json --detail=1`.
 The document below has been expanded across lines for readability:
 
 ```json

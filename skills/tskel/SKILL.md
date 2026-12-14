@@ -28,14 +28,14 @@ loads an explicit settings file (YAML or JSON); otherwise `tskel` discovers only
 always resolve from the working directory, not the config file's directory.
 
 Positional `paths` replace configured `paths` (pass the narrowest paths covering
-the task). CLI `--glob`, `--exclude`, `--filter`, and `--regexp`/`-e` **append**
+the task). CLI `--include`, `--exclude`, `--match`, and `--regexp`/`-e` **append**
 to configured lists. Patterns match `/`‑separated paths relative to each input root:
 
 | Option | Use |
 | --- | --- |
-| `--glob=PATTERN` | Case-sensitive wildcard inclusion (`fnmatchcase`). Quote patterns. **`*` matches `/`** (`*.py` matches root and nested files; `**/*.py` requires a `/` and misses root files). |
+| `--include=PATTERN` | Case-sensitive wildcard inclusion (`fnmatchcase`). Quote patterns. **`*` matches `/`** (`*.py` matches root and nested files; `**/*.py` requires a `/` and misses root files). |
 | `--exclude=REGEX` | Python regex exclusion (`re.search`). |
-| `--filter=TEXT` | Keep files with matching class, method, global function, or comment content. Plain text ignores case; `/REGEX/[i]` enables regex mode. |
+| `--match=TEXT` | Keep files with matching class, method, global function, or comment content. Plain text ignores case; `/REGEX/[i]` enables regex mode. |
 | `--regexp=REGEX`, `-e REGEX` | Explicit content regex; repeatable with OR semantics. YAML equivalent: `regexps`. |
 | `--gitignore=0` | Include gitignored paths during directory traversal (default `1`). Explicit file paths already bypass `.gitignore`. |
 | `--lang=EXT` | Force one language by extension (`py`, `js`, `ts`, `tsx`, `php`, ...); otherwise inferred from file suffixes. |
@@ -44,9 +44,9 @@ to configured lists. Patterns match `/`‑separated paths relative to each input
 
 | Option | Use |
 | --- | --- |
-| `--public-only` | Limit class methods and constructors to public members (`--public_only` equivalent). Top-level functions, constants, tags, and `find_rules` stay included. |
+| `--public-only` | Limit class methods and constructors to public members. Top-level functions, constants, tags, and `find_rules` stay included. |
 | `--comment=0` | Omit documentation comments (default `1`). Built-in `comment_tag` extraction and custom `find_rules` stay active unless disabled in config. |
-| `--comment_scope=SCOPE` | Choose doc-comment scopes from `global`, `class`, `method`, or `all` (repeatable or comma-separated). |
+| `--comment-scope=SCOPE` | Choose doc-comment scopes from `global`, `class`, `method`, or `all` (repeatable or comma-separated). |
 | `--style=STYLE` | Signature syntax for outlines and diagrams (`auto`, `simple`, or an explicit language name). |
 
 ## Choose output
@@ -56,31 +56,31 @@ to configured lists. Patterns match `/`‑separated paths relative to each input
 | `--format=text` | Compact text outline (default). |
 | `--format=mermaid` | Mermaid `classDiagram` source. |
 | `--format=plantuml` | PlantUML diagram source. |
-| `--json` / `--format=json` | Optional schema-v2 JSON (mainly for `tskel-report` or scripts; `--json_level=1..5`, default `5`). |
-| `--file[=PATH]` | Bare `--file` / `--file=1` / `--file=true` writes the format default (`.tskel.txt`, `.tskel.mmd`, `.tskel.puml`, `.tskel.json`). Any other value (including `--file=0` or `--file=false`) is treated as a literal filename, **not** stdout. |
+| `--json` / `--format=json` | Optional schema-v2 JSON (mainly for `tskel-report` or scripts; `--detail=1..5`, default `5`). |
+| `--output[=PATH]` | Bare `--output` / `--output=1` / `--output=true` writes the format default (`.tskel.txt`, `.tskel.mmd`, `.tskel.puml`, `.tskel.json`). Any other value (including `--output=0` or `--output=false`) is treated as a literal filename, **not** stdout. |
 | `--segment[=MODE]` | Split saved text/diagram output by directory depth `0`–`5` or per source with `file` (bare `--segment` selects `1`). Auto-enables default file output. |
 
-By default (`file: false` and neither `--file` nor `--segment`), output goes to
+By default (`file: false` and neither `--output` nor `--segment`), output goes to
 stdout (UTF-8) and status/errors go to stderr. If the active config sets `file`,
 override with a config setting `file: false` when stdout is needed, and pass
 `--format` explicitly to override a configured format.
 
 ## Examples
 
-Run from the project root (adjust `--file` paths to avoid unintended overwrites):
+Run from the project root (adjust `--output` paths to avoid unintended overwrites):
 
 ```sh
 # Inspect one file using the default text outline.
 tskel examples/styles/repo.py
 
 # Outline root and nested Python files, excluding tests and doc comments.
-tskel examples --glob='*.py' --exclude='(^|/)test_[^/]+\.py$' --comment=0
+tskel examples --include='*.py' --exclude='(^|/)test_[^/]+\.py$' --comment=0
 
 # Generate a Mermaid class diagram of public class members.
 tskel examples/styles/repo.py --format=mermaid --public-only
 
 # Write a segmented text outline (index at .tskel.txt, partitions in .tskel/).
-tskel examples --format=text --file --segment=1
+tskel examples --format=text --output --segment=1
 ```
 
 ## HTML reports

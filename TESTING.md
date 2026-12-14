@@ -141,7 +141,7 @@ both call options to exercise all four current class patterns.
   imports; supported submodule identity, saved class references, and isolated
   installed-package access.
 
-Tests cover default display output, `--file` filenames and enable values,
+Tests cover default display output, `--output` filenames and enable values,
 YAML output selection, and rejection of unsupported CLI options and YAML keys.
 They do not require deleted repository fixtures.
 

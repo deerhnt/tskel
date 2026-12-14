@@ -77,7 +77,7 @@ unless two configuration reads are intended.
 Both use the CLI's discovery and precedence rules: explicit `--config` selects a
 file; otherwise only `tskel.yaml` in the working directory is discovered. YAML and
 JSON objects can be selected explicitly. CLI values override settings; glob,
-filter, and exclusion lists append. `--file` affects effective segmentation and
+filter, and exclusion lists append. `--output` affects effective segmentation and
 partition links even though `generate_from_args()` does not write. Explicit
 `--segment` selects default file output when needed and prepares partitions.
 YAML segmentation alone does not enable file output. Use `tskel.cli.main(argv)` for normal display or saving.

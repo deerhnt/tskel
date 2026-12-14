@@ -11,7 +11,7 @@ From the project directory, send JSON to the report command on stdin to write
 tskel examples/styles/repo.py --json | tskel-report
 ```
 
-Keep the first command in display mode. Use `file: false` in the selected configuration and omit CLI `--file` and `--segment`. In display mode, JSON goes to stdout and status messages go to stderr. Keep stderr separate from the pipe and check that both commands succeed.
+Keep the first command in display mode. Use `file: false` in the selected configuration and omit CLI `--output` and `--segment`. In display mode, JSON goes to stdout and status messages go to stderr. Keep stderr separate from the pipe and check that both commands succeed.
 
 The converter reads stdin when the input argument is omitted or set to `-`.
 Use `-o FILE` / `--output=FILE` to choose another path or `-o -` for stdout. An

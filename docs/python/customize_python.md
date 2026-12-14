@@ -223,7 +223,7 @@ Argument lists exclude the executable name. Shell strings are not accepted.
 Relative paths use the process working directory.
 
 `generate_from_args()` returns data without printing, saving, or exiting.
-`--file` still controls effective segmentation and partition-link preparation:
+`--output` still controls effective segmentation and partition-link preparation:
 an explicit `--segment` enables the default file destination if needed, including
 when YAML selects display. This prepares partitions without writing them. YAML
 segmentation alone does not enable file output. For CLI display and saving, call

@@ -9,7 +9,7 @@ the `tskel` project directory after following [Getting Started](../getting_start
 ## Comments and tags
 
 Documentation comments are controlled by `comment.enable`, `comment.scope`,
-`--comment`, and `--comment_scope`. Built-in tags are independent: YAML
+`--comment`, and `--comment-scope`. Built-in tags are independent: YAML
 `comment_tag.enable` controls the tag section, and
 `comment_tag.disable_lines` controls its line numbers. The supported tags are
 TODO, FIXME, REVIEW, HACK, XXX, and NOTE. Recognized Python docstrings can
@@ -51,7 +51,7 @@ or set `comment_tag.disable_lines: true` to keep the tags without line numbers.
 To include class documentation without method documentation, run:
 
 ```sh
-tskel examples/basic/sample.py --comment_scope=class
+tskel examples/basic/sample.py --comment-scope=class
 ```
 
 **Result:**

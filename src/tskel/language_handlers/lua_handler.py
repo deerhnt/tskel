@@ -1,7 +1,6 @@
 """Lua-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_lua as tslua
 
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
@@ -11,6 +10,7 @@ class LuaHandler(LanguageHandler):
     """Handles .lua: named functions and table/colon methods without synthetic classes."""
 
     EXTENSIONS = ('lua',)
+    GRAMMAR_MODULE = "tree_sitter_lua"
 
     LITERAL_IMPORT_PATTERN = '\\s*require\\s*(?:\\(\\s*)?["\']([^"\']+)["\']\\s*\\)?\\s*'
 
@@ -25,7 +25,6 @@ class LuaHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'lua',
-            tslua.language,
             set(),
             {'function_declaration'},
         )

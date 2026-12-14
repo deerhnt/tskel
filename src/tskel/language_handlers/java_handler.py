@@ -1,7 +1,6 @@
 """Java-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_java as tsjava
 
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
@@ -11,6 +10,7 @@ class JavaHandler(LanguageHandler):
     """Handles .java: class/method with Java type hints."""
 
     EXTENSIONS = ('java',)
+    GRAMMAR_MODULE = "tree_sitter_java"
 
     INSTANCE_FIELD_PATTERN = r'this\.[\w$]+'
 
@@ -30,7 +30,6 @@ class JavaHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'java',
-            tsjava.language,
             {'class_declaration', 'interface_declaration'},
             {'method_declaration', 'constructor_declaration'},
         )

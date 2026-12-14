@@ -3,7 +3,6 @@
 from dataclasses import replace
 
 from tree_sitter import Node
-import tree_sitter_scala as tsscala
 
 from ..models import MemberDeclaration, ParameterDeclaration
 from ..language_parser.language_styles import LanguageStyle
@@ -22,6 +21,7 @@ class ScalaHandler(LanguageHandler):
     """Handles .scala: classes, objects, traits, enums, functions, constructors, and constants."""
 
     EXTENSIONS = ('scala',)
+    GRAMMAR_MODULE = "tree_sitter_scala"
 
     INSTANCE_FIELD_PATTERN = 'this\\.[\\w$]+'
 
@@ -40,7 +40,6 @@ class ScalaHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'scala',
-            tsscala.language,
             set(_SCALA_CONTAINER_KINDS),
             {'function_definition', 'function_declaration'},
         )

@@ -1,7 +1,6 @@
 """C#-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_c_sharp as tscsharp
 
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
@@ -20,6 +19,7 @@ class CSharpHandler(LanguageHandler):
     """Handles .cs: C# classes, interfaces, structs, records, enums, methods, and constants."""
 
     EXTENSIONS = ('cs',)
+    GRAMMAR_MODULE = "tree_sitter_c_sharp"
 
     INSTANCE_FIELD_PATTERN = 'this\\.[\\w$]+'
 
@@ -36,7 +36,6 @@ class CSharpHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'cs',
-            tscsharp.language,
             set(_CS_CONTAINER_KINDS),
             {'method_declaration', 'constructor_declaration'},
         )

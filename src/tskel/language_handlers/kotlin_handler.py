@@ -1,7 +1,6 @@
 """Kotlin-specific Tree-sitter extraction behavior."""
 
 from tree_sitter import Node
-import tree_sitter_kotlin as tskotlin
 
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
@@ -14,6 +13,7 @@ class KotlinHandler(LanguageHandler):
     """Handles .kt and .kts: classes, interfaces, objects, functions, constructors, and constants."""
 
     EXTENSIONS = ('kt', 'kts')
+    GRAMMAR_MODULE = "tree_sitter_kotlin"
 
     INSTANCE_FIELD_PATTERN = 'this\\.[\\w$]+'
 
@@ -31,7 +31,6 @@ class KotlinHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'kt',
-            tskotlin.language,
             {'class_declaration', 'object_declaration'},
             {'function_declaration', 'secondary_constructor'},
             extensions=self.EXTENSIONS,

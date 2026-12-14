@@ -4,7 +4,6 @@ from dataclasses import replace
 import re
 
 from tree_sitter import Node
-import tree_sitter_javascript as tsjavascript
 
 from ..models import ParameterDeclaration
 from .ecmascript_handler import EcmaScriptHandler, JavaScriptStyle
@@ -19,6 +18,7 @@ class JavaScriptHandler(EcmaScriptHandler):
     """Handles .js: infers types from JSDoc @param / @returns annotations."""
 
     EXTENSIONS = ('js', 'jsx')
+    GRAMMAR_MODULE = "tree_sitter_javascript"
 
     STYLE = JavaScriptStyle(
         "javascript", "function ",
@@ -30,7 +30,6 @@ class JavaScriptHandler(EcmaScriptHandler):
     def __init__(self) -> None:
         super().__init__(
             'js',
-            tsjavascript.language,
             {'class_declaration'},
             {'function_declaration', 'method_definition'},
             extensions=self.EXTENSIONS,

@@ -24,9 +24,9 @@ These are declaration outlines, not complete compilable programs.
 Run these commands from the tskel project directory:
 
 ```sh
-tskel examples/styles --glob '*.py'
-tskel examples/styles --glob '*.py' --glob '*.java'
-tskel examples/styles --glob '*.java'
+tskel examples/styles --include '*.py'
+tskel examples/styles --include '*.py' --include '*.java'
+tskel examples/styles --include '*.java'
 ```
 
 The first command selects `repo.py`; the second selects `repo.py` and

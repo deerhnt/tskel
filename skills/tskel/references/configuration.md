@@ -17,7 +17,7 @@ settings first and preserve values outside the requested change.
   ancestor as the output base.
 - **Precedence:** Positional CLI `paths` replace configured `paths` (default
   `["./"]` when both are omitted). Explicit scalar CLI flags override YAML/JSON
-  values. CLI `--glob`, `--exclude`, `--filter`, and `--regexp`/`-e` **append**
+  values. CLI `--include`, `--exclude`, `--match`, and `--regexp`/`-e` **append**
   to configured lists in YAML-then-CLI order.
 - **JSON boundaries:** JSON configuration is distinct from `format: json`
   output and does **not** add a JSON source-file parser.
@@ -45,20 +45,20 @@ integers (`true`, `false`, `null`, `0`–`5`), never quoted strings for booleans
 | `paths` | `paths ...` | `["./"]` | Non-empty list of non-blank files or directories; CLI paths replace this list. |
 | `format` | `--format`, `--json[=compact\|pretty]` | `"text"` | `"text"`, `"json"`, `"plantuml"`, or `"mermaid"`. |
 | `title` | — | omitted | Non-empty string adding a text report heading and `meta.title` in JSON. |
-| `json_level` | `--json_level`, `--json-level` | `5` | Integer `1`–`5` (`1`–`2` summary, `3`–`4` members/signatures, `5` full excerpts/tags/rules/relations). |
+| `json_level` | `--detail` | `5` | Integer `1`–`5` (`1`–`2` summary, `3`–`4` members/signatures, `5` full excerpts/tags/rules/relations). |
 | `style` | `--style` | `"auto"` | `"auto"`, `"simple"`, or a handler style name (`"python"`, `"java"`, `"typescript"`, ...). |
-| `file` | `--file[=FILE]` | `false` | `false` displays on stdout; `true` writes the format default; non-empty string sets output path. |
+| `file` | `--output[=FILE]` | `false` | `false` displays on stdout; `true` writes the format default; non-empty string sets output path. |
 | `segment` | `--segment[=MODE]` | `0` | Settings accept maximum directory depth `0`–`5`. The CLI also accepts `file` for one partition per source. |
 | `segment_dir` | — | `".tskel"` | Directory (cwd-relative) for partition files when `segment > 0`. |
 | `lang` | `--lang` | `null` | Extension selector such as `"py"`, `"js"`, `"php"`, `"tsx"`, or `null` for suffix detection. |
-| `public_only` | `--public-only`, `--public_only` | `false` | Filter class methods and constructors to public visibility; keeps constants, functions, tags, and `find_rules`. |
-| `globs` | `--glob` (appends) | `[]` | List of non-empty wildcard inclusion strings (`fnmatchcase`). |
+| `public_only` | `--public-only` | `false` | Filter class methods and constructors to public visibility; keeps constants, functions, tags, and `find_rules`. |
+| `globs` | `--include` (appends) | `[]` | List of non-empty wildcard inclusion strings (`fnmatchcase`). |
 | `excludes` | `--exclude` (appends) | `[]` | List of non-empty Python regex exclusion strings (`re.search`). |
-| `filters` | `--filter` (appends) | `[]` | Plain or `/REGEX/[i]` OR alternatives over class, method, global function, and comment/docstring text. |
+| `filters` | `--match` (appends) | `[]` | Plain or `/REGEX/[i]` OR alternatives over class, method, global function, and comment/docstring text. |
 | `regexps` | `--regexp`, `-e` (append) | `[]` | Complete Python regex OR alternatives over the same content targets. |
 | `disable_gitignore` | `--gitignore[=BOOL]` (inverted) | `false` | `true` (or `--gitignore=0`) disables root and nested `.gitignore` filtering during traversal. |
 | `disable_excludes_default` | — | `false` | `true` disables built-in exclusions while keeping configured `excludes`. |
-| `comment` | `--comment`, `--comment_scope` | `{enable: true, scope: [all]}` | Documentation comment extraction; see [Source inspection](source-inspection.md#documentation-comments-and-built-in-tags). |
+| `comment` | `--comment`, `--comment-scope` | `{enable: true, scope: [all]}` | Documentation comment extraction; see [Source inspection](source-inspection.md#documentation-comments-and-built-in-tags). |
 | `comment_tag` | — | `{enable: true, disable_lines: false}` | Built-in `TODO`/`FIXME`/`REVIEW`/`HACK`/`XXX`/`NOTE` tag extraction; see [Source inspection](source-inspection.md#documentation-comments-and-built-in-tags). |
 | `find_rules` | — | `[]` | Ordered custom Python regex searches; see [Source inspection](source-inspection.md#custom-regex-searches-find_rules). |
 | `relation` | — | `{enable: false, ...}` | Import and class dependency extraction; see [Source inspection](source-inspection.md#relations). |
@@ -88,13 +88,13 @@ leading `./`). Explicit file inputs match against their basename and bypass
 
 ## File output and segmentation rules
 
-- **Default output filenames (`file: true` or bare `--file` / `--file=1` / `--file=true`):**
+- **Default output filenames (`file: true` or bare `--output` / `--output=1` / `--output=true`):**
   `.tskel.txt` (`text`), `.tskel.json` (`json`), `.tskel.puml` (`plantuml`),
   and `.tskel.mmd` (`mermaid`).
 - **String vs boolean pitfalls:**
   - In YAML, `file: true` selects the format default, while `file: "true"`
     writes to a file literally named `true`. YAML `file: 1` is invalid.
-  - On the CLI, `--file=0` and `--file=false` do **not** restore stdout display—they
+  - On the CLI, `--output=0` and `--output=false` do **not** restore stdout display—they
     write to files literally named `0` and `false`. When a config file enables
     saving, pass a config with `file: false` (or edit it) to capture stdout.
 - **Segmentation (`segment` `0`–`5`):**

@@ -22,7 +22,7 @@ comment_tag:
   defaults to `true`, `scope` defaults to `[all]`). Valid `scope` items are
   `global` (file/module and top-level functions), `class` (classes and class
   constants), `method` (methods and constructors), and `all` (YAML requires a
-  list, not comma-separated strings; CLI `--comment_scope` accepts repeated flags
+  list, not comma-separated strings; CLI `--comment-scope` accepts repeated flags
   or comma-separated values). Python module, class, and function docstrings can
   supply comment text. `--comment=0` disables only this section.
 - **`comment_tag`:** YAML/JSON-only setting extracting `TODO`, `FIXME`,

@@ -37,9 +37,9 @@ repository; installing the package does not install them as CLI commands.
 
 | Feature | Interface | Example location |
 | --- | --- | --- |
-| Choose how much detail JSON includes | `--json_level` or `json_level` in settings | [JSON detail levels](../reports/json_format.md#detail-levels) |
+| Choose how much detail JSON includes | `--detail` or `json_level` in settings | [JSON detail levels](../reports/json_format.md#detail-levels) |
 | Select language, signature style, and text/JSON/diagram format | CLI options or `GeneratorConfig` | [Style examples](../../examples/styles/README.md) |
-| Select paths with glob, exclusions, and Gitignore | `--glob`, `--exclude`, or YAML settings | [Configuration guide](../configuration/configuration.md#glob-and-regex-selection) |
+| Select paths with glob, exclusions, and Gitignore | `--include`, `--exclude`, or YAML settings | [Configuration guide](../configuration/configuration.md#glob-and-regex-selection) |
 | Control documentation comments, built-in tags, and custom searches | YAML settings and available CLI overrides | [Rule settings](../../examples/basic/tskel_rules.yaml) |
 | Include inheritance and optional dependency evidence | Format and relation settings | [Relation examples](../../examples/relations/README.md) |
 | Inspect native trees, nodes, byte ranges, and function signatures | `create_handler()`, `parse_source()`, and handler methods | [Parsing examples](../../examples/extends/parsing/README.md) |
@@ -60,13 +60,13 @@ pipeline stage without replacing its orchestration.
 ```sh
 tskel examples/basic/sample.py
 tskel examples/basic/sample.py --format=mermaid
-tskel examples/basic/sample.py --file=context.txt
+tskel examples/basic/sample.py --output=context.txt
 
-tskel examples/styles --glob='*.py'
+tskel examples/styles --include='*.py'
 ```
 
-The CLI displays output by default. Bare `--file` or `--file=1` selects the format's
-default filename. `--file=context.txt` selects a filename. Defaults are `.tskel.txt`
+The CLI displays output by default. Bare `--output` or `--output=1` selects the format's
+default filename. `--output=context.txt` selects a filename. Defaults are `.tskel.txt`
 for text, `.tskel.json` for JSON,
 `.tskel.puml` for PlantUML, and `.tskel.mmd` for Mermaid. Explicit `--segment`
 also selects default file output when needed, including `--segment=0`; an existing
@@ -91,7 +91,7 @@ Pass it with `--config=settings.yaml`. Without `--config`, argument-based calls
 look for `tskel.yaml` in the current working directory. Explicit CLI values
 override YAML; glob and exclusion patterns are appended in YAML-then-CLI order.
 Relative paths start from the working directory, not the YAML file's directory.
-Use YAML `globs` or repeatable `--glob` for wildcard selection before regex
+Use YAML `globs` or repeatable `--include` for wildcard selection before regex
 filters. `*.py` matches root and nested Python paths because `*` includes `/`.
 See [glob and regex selection](../configuration/configuration.md#glob-and-regex-selection).
 See the [configuration guide](../configuration/configuration.md) for more settings.
@@ -111,7 +111,7 @@ See the [configuration guide](../configuration/configuration.md) for more settin
 These are standard library behaviors. An injected extension can explicitly
 perform its own output, as the native AST printing example does.
 
-`generate_from_args()` accepts `--file` without saving. Explicit `--segment` also
+`generate_from_args()` accepts `--output` without saving. Explicit `--segment` also
 resolves a default file destination when needed. These options control segmentation
 and partition-link preparation, but this API prints neither notices nor results. Use
 `tskel.cli.main()` for normal CLI saving, or save returned data yourself.

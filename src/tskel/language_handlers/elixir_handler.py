@@ -3,7 +3,6 @@
 import re
 
 from tree_sitter import Node
-import tree_sitter_elixir as tselixir
 
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
@@ -16,6 +15,7 @@ class ElixirHandler(LanguageHandler):
     """Handles .ex: defmodule containers and def/defp/defmacro function definitions."""
 
     EXTENSIONS = ('ex',)
+    GRAMMAR_MODULE = "tree_sitter_elixir"
 
     STYLE = LanguageStyle(
         "elixir", "def ",
@@ -28,7 +28,6 @@ class ElixirHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'ex',
-            tselixir.language,
             {'call'},
             {'call'},
         )

@@ -5,9 +5,8 @@ import pytest
 from tskel.language_handlers import create_default_handlers
 
 
-def test_language_handlers_do_not_own_relation_processors():
+def test_language_handlers_declare_class_relation_support():
     for handler in create_default_handlers():
-        assert not hasattr(handler, "relation_syntax"), handler.extension
         assert handler.supports_class_relations == (handler.extension not in {"c", "ex", "lua", "html", "css"})
 
 

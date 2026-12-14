@@ -3,7 +3,6 @@
 from dataclasses import replace
 
 from tree_sitter import Node
-import tree_sitter_ruby as tsruby
 
 from ..models import MemberDeclaration
 from ..language_parser.language_styles import LanguageStyle
@@ -25,6 +24,7 @@ class RubyHandler(LanguageHandler):
     """Handles .rb: classes, modules, methods, singleton methods, and constants."""
 
     EXTENSIONS = ('rb',)
+    GRAMMAR_MODULE = "tree_sitter_ruby"
 
     INSTANCE_FIELD_PATTERN = '@[\\w$]+'
 
@@ -41,7 +41,6 @@ class RubyHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'rb',
-            tsruby.language,
             {'class', 'module'},
             {'method', 'singleton_method'},
         )

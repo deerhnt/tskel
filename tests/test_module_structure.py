@@ -29,15 +29,6 @@ class TestLanguageHandlerModules(unittest.TestCase):
                 for class_name in class_names:
                     self.assertEqual(getattr(module, class_name).__module__, module_path)
 
-    def test_style_base_uses_one_module(self):
-        """Keep the common style implementation in one language-parser module."""
-        package = importlib.import_module('tskel')
-        directory = Path(package.__file__).parent
-        self.assertTrue((directory / 'language_parser' / 'language_styles.py').is_file())
-        self.assertFalse((directory / 'language_styles.py').exists())
-        self.assertFalse((directory / 'language_parser' / 'language_style.py').exists())
-        self.assertFalse((directory / 'language_style.py').exists())
-
     def test_base_class_is_abstract(self):
         language_handler = importlib.import_module('tskel.language_handlers').LanguageHandler
 

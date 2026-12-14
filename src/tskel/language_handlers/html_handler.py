@@ -1,7 +1,5 @@
 """HTML Tree-sitter handler for extension registration."""
 
-import tree_sitter_html as tshtml
-
 from ..language_parser.language_styles import LanguageStyle
 from .language_handler import LanguageHandler
 
@@ -10,6 +8,8 @@ class HtmlHandler(LanguageHandler):
     """Handles .html, .htm, and .xhtml: extension registration only; no structural extraction."""
 
     EXTENSIONS = ('html', 'htm', 'xhtml')
+    GRAMMAR_MODULE = "tree_sitter_html"
+    OPTIONAL_GRAMMAR = True
 
     STYLE = LanguageStyle("html",
         source_language='html',
@@ -20,7 +20,6 @@ class HtmlHandler(LanguageHandler):
     def __init__(self) -> None:
         super().__init__(
             'html',
-            tshtml.language,
             set(),
             set(),
             extensions=self.EXTENSIONS,

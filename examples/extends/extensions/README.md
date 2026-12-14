@@ -51,7 +51,7 @@ This prints tree-sitter's native S-expression for each processed file, for examp
 There is no custom model, AST traversal, second parse, or retained tree.
 The representation shows node types and fields rather than identifier text.
 The example prints explicitly inside the extension and leaves the extraction
-result unchanged. It does not display the generated context or save with `--file`.
+result unchanged. It does not display the generated context or save with `--output`.
 
 ## Collect AST-derived function values for your application
 
@@ -81,7 +81,7 @@ The collection includes nested and private functions from every processed file,
 independent of standard output visibility settings. Names are not file-qualified.
 Create a fresh collector for each independent run. Only detached declarations
 are kept, so your program does not need to retain native trees or nodes.
-Like the in-process example below, this program does not save files with `--file`.
+Like the in-process example below, this program does not save files with `--output`.
 
 ## Collect classes, inheritance, and members
 
@@ -102,12 +102,12 @@ and qualification rules. Collection disables comments and includes private
 members independently of document settings. The standard result is unchanged.
 The program displays class names, bases, members, and the processed-file count.
 Use a fresh collector per independent run. Like `collect_functions.py`, it does
-not save files with `--file`.
+not save files with `--output`.
 
 ## Customize output and save explicitly
 
 ```bash
-python examples/extends/extensions/custom_output.py examples/basic/sample.py --config examples/basic/tskel.yaml --file ./output/context.txt
+python examples/extends/extensions/custom_output.py examples/basic/sample.py --config examples/basic/tskel.yaml --output ./output/context.txt
 python examples/extends/extensions/custom_output.py examples/basic/sample.py --config examples/basic/tskel.yaml --format mermaid
 ```
 
@@ -120,13 +120,13 @@ index and each returned partition exactly once.
 
 ```bash
 python examples/extends/extensions/generate_in_process.py examples/basic/sample.py --config examples/basic/tskel.yaml --comment 0
-python examples/extends/extensions/generate_in_process.py examples/basic/sample.py --config examples/basic/tskel.yaml --file ./output/not-written.txt
+python examples/extends/extensions/generate_in_process.py examples/basic/sample.py --config examples/basic/tskel.yaml --output ./output/not-written.txt
 ```
 
 `generate_from_args()` composes both policies and returns `GenerationResult`.
 The program explicitly displays that result and its file count afterward. The
 library does not print or save; the second command does not create the named
-file. `--file` still affects segmentation and index links when preparing the
+file. `--output` still affects segmentation and index links when preparing the
 returned documents. The program catches library help requests explicitly;
 other library exceptions propagate normally.
 
