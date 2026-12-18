@@ -174,3 +174,10 @@ files are analyzed. Relation output does not execute code or read unselected
 imports, and unresolved targets are not presented as proven links. For diagrams,
 identified class-to-class relations become dependency edges. See
 [Output Formats](../reports/output_formats.md) for diagram examples.
+
+`relation.enable` controls whether relation evidence is **displayed** in the
+output. To **retain** 1-hop related files around `--match` targets without
+turning on inline relation lines, use `--match-relation` (or YAML
+`match_relation`); the two features work independently and can be combined when
+you want both expanded file selection and inline relation details. See
+[Content filters](../configuration/content_filter.md#expand-matched-files-with---match-relation).

@@ -38,10 +38,13 @@ class SourceAnalyzer:
         structure_extractor: StructureExtractor | None = None,
         extraction_transform: ExtractionTransform | None = None,
         content_filters: tuple[ContentQuery, ...] = (),
+        extract_match_relations: bool = False,
     ) -> None:
         self._handler = handler
         self._extraction_transform = extraction_transform
         self._content_filter = ContentFilter(handler, content_filters)
+        self._relation_enabled = relation is not None and relation.enable
+        self._extract_match_relations = extract_match_relations
         self._walker = (
             walker
             if walker is not None
@@ -49,7 +52,7 @@ class SourceAnalyzer:
                 handler,
                 include_comments=include_comments,
                 comment_types=comment_types,
-                retain_constructors=relation is not None and relation.enable,
+                retain_constructors=self._relation_enabled,
                 style=style,
                 public_only=public_only,
             )
@@ -59,16 +62,18 @@ class SourceAnalyzer:
         self._node_search = (
             node_search if node_search is not None else SourceNodeSearch(handler, (self._annotator, self._find_rule_extractor))
         )
-        self._relation_extractor = self._select_relation_extractor(relation_extractor, relation)
+        self._relation_extractor = self._select_relation_extractor(
+            relation_extractor, relation, extract_match_relations,
+        )
         self._structure_extractor = self._select_structure_extractor(
             structure_extractor, extract_structure, resolve_comment_types(include_comments, comment_types), public_only,
         )
 
     def _select_relation_extractor(
-        self, supplied: RelationExtractor | None, settings: RelationConfigure | None,
+        self, supplied: RelationExtractor | None, settings: RelationConfigure | None, extract_match_relations: bool,
     ) -> RelationExtractor | None:
-        """Keep relation analysis disabled unless explicitly enabled by its settings."""
-        if settings is None or not settings.enable:
+        """Keep relation analysis disabled unless enabled by relation settings or match-relation."""
+        if (settings is None or not settings.enable) and not extract_match_relations:
             return None
         return supplied if supplied is not None else RelationExtractor(self._handler)
 
@@ -92,9 +97,13 @@ class SourceAnalyzer:
         tree = parsed.tree
         reader = SourceLineReader(source)
         relation_facts: list[RelationFact] = []
+        inheritance_facts: list[RelationFact] = []
         try:
             if self._relation_extractor is not None:
-                relation_facts = self._relation_extractor.extract(tree.root_node, source)
+                if self._relation_enabled or not tree.root_node.has_error:
+                    relation_facts = self._relation_extractor.extract(tree.root_node, source)
+                if self._extract_match_relations:
+                    inheritance_facts = self._relation_extractor.extract_inheritance(tree.root_node, source)
             self._node_search.search(tree.root_node, reader, tree.root_node.has_error)
             find_results = self._find_rule_extractor.get_results()
             comment_tags = self._annotator.get_results()
@@ -124,6 +133,7 @@ class SourceAnalyzer:
             content_matches=content_matches,
             find_results=find_results,
             relation_facts=relation_facts,
+            inheritance_facts=inheritance_facts,
             structure_spans=structure_spans,
             structure=structure,
             structure_line_kinds=line_kinds,

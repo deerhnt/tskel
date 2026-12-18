@@ -56,6 +56,7 @@ def create_generator(
             style=settings.style,
             extraction_transform=extraction_transform,
             content_filters=settings.content_filters,
+            extract_match_relations=bool(settings.match_relation and settings.content_filters),
         ),
         selected_lang=settings.lang,
         relation=relation,
@@ -63,6 +64,7 @@ def create_generator(
         output_renderer=renderer,
         style=settings.style,
         output_transform=output_transform,
+        match_relation=settings.match_relation if settings.content_filters else frozenset(),
     )
 
 
@@ -79,6 +81,7 @@ def _build_file_processor(
     style: str,
     extraction_transform: ExtractionTransform | None,
     content_filters: tuple[ContentQuery, ...],
+    extract_match_relations: bool,
 ) -> FileProcessor:
     return FileProcessor(
         handler,
@@ -91,6 +94,7 @@ def _build_file_processor(
         style=style,
         extraction_transform=extraction_transform,
         content_filters=content_filters,
+        extract_match_relations=extract_match_relations,
     )
 
 

@@ -8,6 +8,7 @@ from typing import Literal
 
 from ..extraction.ast_walker import AstWalker
 from ..extraction.comment_extractor import CommentType, resolve_comment_types
+from ..extraction.match_relation import MatchRelationExpander, MatchRelationMode
 from ..integration.extensions import OutputTransform
 from ..extraction.result import ExtractionResult
 from .file_collector import FileCollector
@@ -54,11 +55,14 @@ class ContextGenerator:
         json_compact: bool = False,
         json_level: int = DEFAULT_JSON_LEVEL,
         title: str | None = None,
+        match_relation: frozenset[MatchRelationMode] = frozenset(),
     ) -> None:
         renderer_factory = OutputRendererFactory(output_format, style)
         self._output_format = output_format
         self._style = style
         self._output_transform = output_transform
+        self._match_relation = match_relation
+        self._match_relation_expander = MatchRelationExpander(relation_resolver)
         self._handlers = self._build_handler_map(handlers)
         self._relation = relation if relation is not None else RelationConfigure()
         selected_handler = self._resolve_selected_handler(selected_lang)
@@ -154,6 +158,8 @@ class ContextGenerator:
         """Discover selected sources and extract each file once using a common root."""
         files = self._collector.collect(paths)
         extracted = self._extract_files(files, self._source_base_path(paths))
+        if self._match_relation and any(not result.content_matches for result, _path in extracted):
+            return self._match_relation_expander.expand(extracted, self._match_relation)
         return [(result, path) for result, path in extracted if result.content_matches]
 
     def _transform_output(self, output: str) -> str:
@@ -198,6 +204,7 @@ class ContextGenerator:
                     processor = FileProcessor(
                         handler, comment_types=self._comment_types, relation=self._relation,
                         extract_structure=self._output_renderer.requires_structure, style=self._style,
+                        extract_match_relations=bool(self._match_relation),
                     )
                 else:
                     processor = self._file_processor_factory(handler, self._comment_types)

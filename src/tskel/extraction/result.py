@@ -19,6 +19,7 @@ class ExtractionResult:
     size_bytes: int
     find_results: list[FindRuleResult] = field(default_factory=list)
     relation_facts: list[RelationFact] = field(default_factory=list)
+    inheritance_facts: list[RelationFact] = field(default_factory=list)
     structure_spans: list[tuple[int, int, int, int]] = field(default_factory=list)
     structure: FileStructure = field(default_factory=FileStructure)
     structure_line_kinds: dict[int, str] = field(default_factory=dict)

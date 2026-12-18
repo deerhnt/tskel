@@ -6,6 +6,7 @@ from enum import IntEnum
 from ..extraction.comment_extractor import CommentType
 from ..extraction.content_filter import ContentQuery
 from ..extraction.find_rules import FindRule
+from ..extraction.match_relation import MatchRelationMode
 from ..relation.relation_models import RelationConfigure
 
 
@@ -67,6 +68,7 @@ class CliOverrides:
     color: bool | None = None
     globs: list[str] | None = None
     content_filters: tuple[ContentQuery, ...] = ()
+    match_relation: frozenset[MatchRelationMode] | None = None
     json_compact: bool = False
     json_level: int | None = None
 
@@ -94,6 +96,7 @@ class GeneratorConfig:
     color: bool = False
     globs: list[str] = field(default_factory=list)
     content_filters: tuple[ContentQuery, ...] = ()
+    match_relation: frozenset[MatchRelationMode] = frozenset()
     file_auto_enabled: bool = field(default=False, init=False)
     json_compact: bool = False
     json_level: int = DEFAULT_JSON_LEVEL

@@ -106,3 +106,8 @@ relation:
   cross-file links whose target file was excluded.
 - In JSON output, `relations` (and `exports`, which does not require
   `relation.enable`) appear only at `json_level: 5`.
+- `relation.enable` controls **displaying** inline relation evidence in output.
+  To **retain** 1-hop related files around `--match` seeds without enabling
+  inline relation lines, use `--match-relation` / YAML `match_relation` (see
+  [Configuration and selection](configuration.md#settings-reference)); both can
+  be combined when needed.

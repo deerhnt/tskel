@@ -17,8 +17,8 @@ Usage examples:
     tskel /path/to/project --output
     tskel /path/to/project --output context.txt
 
-    Place bare --output, --segment, --comment, or --gitignore after paths,
-    or use -- before paths (for example, tskel -o -- src/).
+    Place bare --output, --segment, --comment, --gitignore, or --match-relation
+    after paths, or use -- before paths (for example, tskel -o -- src/).
     Short aliases follow the same rule.
 
 """
@@ -28,6 +28,7 @@ import re
 from typing import NoReturn, TextIO
 
 from .extraction.content_filter import ContentQuery, parse_filter_query, parse_regexp_query
+from .extraction.match_relation import DEFAULT_MATCH_RELATION, MatchRelationMode, parse_match_relation
 from .configuration import (
     DEFAULT_JSON_LEVEL, DEFAULT_OUTPUT_FILE, JSON_LEVELS, OUTPUT_EXTENSIONS,
     CliOverrides, ConfigurationLoader, GeneratorConfig, Segment,
@@ -69,6 +70,13 @@ def _parse_regexp(value: str) -> ContentQuery:
     try:
         return parse_regexp_query(value)
     except (ValueError, re.error) as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
+def _parse_match_relation(value: str) -> frozenset[MatchRelationMode]:
+    try:
+        return parse_match_relation(value)
+    except ValueError as error:
         raise argparse.ArgumentTypeError(str(error)) from error
 
 
@@ -233,6 +241,16 @@ class ArgumentParserBuilder:
             type=_parse_filter,
             help="Keep files whose class/method/global-function names or comments match text or /regex/.",
         )
+        parser.add_argument(
+            "--match-relation",
+            dest="match_relation",
+            nargs="?",
+            const=DEFAULT_MATCH_RELATION,
+            type=_parse_match_relation,
+            default=None,
+            metavar="callee|caller|all",
+            help="Expand --match files by 1-hop class relations: callee, caller, or all (bare defaults to all).",
+        )
         parser.add_argument("--glob", dest="globs", action="append", help=argparse.SUPPRESS)
         parser.add_argument("--filter", dest="content_filters", action="append", type=_parse_filter,
                             help=argparse.SUPPRESS)
@@ -284,6 +302,7 @@ def _load_configuration(args: argparse.Namespace) -> GeneratorConfig:
             excludes=args.excludes,
             globs=args.globs,
             content_filters=tuple((args.content_filters or []) + (args.content_regexps or [])),
+            match_relation=args.match_relation,
             disable_gitignore=None if args.gitignore is None else not args.gitignore,
             lang=args.lang,
             public_only=args.public_only,

@@ -1,0 +1,5 @@
+paths:
+  - examples/match_relation/python
+filters:
+  - OrderService
+match_relation: all

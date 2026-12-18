@@ -10,7 +10,7 @@ from .validation import ConfigurationError
 
 _SUPPORTED_KEYS = {
     "paths", "file", "quiet", "segment", "segment_dir", "comment", "comment_tag", "excludes", "globs",
-    "filters", "regexps",
+    "filters", "regexps", "match_relation",
     "disable_gitignore", "disable_excludes_default", "public_only", "lang", "find_rules", "relation", "format", "style", "json_level", "title",
 }
 

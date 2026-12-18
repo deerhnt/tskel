@@ -83,6 +83,36 @@ The second writes a default index at `.tskel.txt` plus separate outlines under
 `.tskel/`, grouped by their first directory component. See
 [segmented output](../reports/output_formats.md#split-a-large-result).
 
+## Extract a target class and its direct relations
+
+Use `--match` to select files by symbol or comment content, and add
+`--match-relation` to include their 1-hop class neighborhood without scanning
+the whole codebase into the output.
+
+```sh
+# Target only: order_service.py
+tskel examples/match_relation/python --match="OrderService" --comment=0 --quiet
+
+# Target + direct dependencies (callees and base classes)
+tskel examples/match_relation/python --match="OrderService" --match-relation=callee --comment=0 --quiet
+
+# Target + direct callers (impact analysis)
+tskel examples/match_relation/python --match="OrderService" --match-relation=caller --comment=0 --quiet
+
+# Target + both directions as a Mermaid class diagram
+tskel examples/match_relation/python --match="OrderService" --match-relation --format=mermaid --quiet
+```
+
+- `callee` adds `audit_logger.py`, `base_service.py`, and `order_repository.py`.
+- `caller` adds `controller.py`.
+- Bare `--match-relation` (equivalent to `all` or `callee,caller`) includes both
+  directions while omitting 2-hop `db_client.py` and `unrelated.py`.
+- Repeat `--match` (or use `/ClassA|ClassB/`) to start from multiple classes.
+
+See [content filters](content_filter.md) and
+[match-relation examples](../../examples/match_relation/README.md) for full
+details and YAML configuration.
+
 ## Diagnose an unexpected selection
 
 1. Check the process working directory and which configuration it loads.

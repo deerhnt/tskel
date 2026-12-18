@@ -4,6 +4,7 @@ import re
 
 from ..extraction.comment_extractor import CommentType
 from ..extraction.find_rules import FindRule, FindTarget
+from ..extraction.match_relation import MatchRelationMode, parse_match_relation
 from ..language_handlers import STYLE_NAMES
 from ..relation.relation_models import CLASS_RELATION_KINDS, RelationConfigure
 from .models import JSON_LEVELS, OUTPUT_EXTENSIONS, Segment, normalize_segment
@@ -185,3 +186,20 @@ def require_relation(value: object) -> RelationConfigure:
         ),
         class_kinds=kinds,
     )
+
+
+def require_match_relation(value: object) -> frozenset[MatchRelationMode]:
+    """Validate YAML match_relation as a direction string or list of direction strings."""
+    if isinstance(value, str):
+        raw = value
+    elif isinstance(value, list):
+        items = require_string_list("match_relation", value)
+        if not items:
+            raise ConfigurationError("Configuration key 'match_relation' must not be empty.")
+        raw = ",".join(items)
+    else:
+        raise ConfigurationError("Configuration key 'match_relation' must be a string or list of strings.")
+    try:
+        return parse_match_relation(raw)
+    except ValueError as error:
+        raise ConfigurationError(f"Configuration key 'match_relation': {error}.") from error

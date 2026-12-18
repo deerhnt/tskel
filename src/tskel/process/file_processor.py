@@ -46,6 +46,7 @@ class FileProcessor:
         structure_extractor: StructureExtractor | None = None,
         extraction_transform: ExtractionTransform | None = None,
         content_filters: tuple[ContentQuery, ...] = (),
+        extract_match_relations: bool = False,
     ) -> None:
         self._handler = handler
         self._analyzer = SourceAnalyzer(
@@ -64,6 +65,7 @@ class FileProcessor:
             structure_extractor=structure_extractor,
             extraction_transform=extraction_transform,
             content_filters=content_filters,
+            extract_match_relations=extract_match_relations,
         )
 
     def process(self, path: str) -> ExtractionResult:

@@ -13,11 +13,15 @@ Use `tskel [OPTIONS] [PATH ...]` to select sources and override settings for one
 | `-i`, `--include=PATTERN` | Include paths matching a wildcard. Repeat for alternatives. Quote patterns so the shell passes them to tskel. |
 | `-x`, `--exclude=REGEX` | Exclude paths matching any supplied regex. Repeat for alternatives. |
 | `-m`, `--match=TEXT` | Keep files matching class, method, global function, or comment content. Plain values ignore case; `/REGEX/[i]` selects regex mode. |
+| `--match-relation[=MODE]` | Expand `--match` files by 1-hop class relations: `callee`, `caller`, or `all` (comma-separated; bare defaults to `all`). |
 | `-g`, `--gitignore[=BOOL]` | Apply Gitignore rules during directory discovery by default. Use `--gitignore=0` to disable them. |
 | `-l`, `--lang=LANG` | Select a parser by extension, such as `py`, `java`, or `tsx`. Otherwise use the file suffix. |
 
 CLI glob, exclude, literal content-filter, and content-regexp patterns append
-to their configured YAML lists. All content queries combine with OR. See
+to their configured YAML lists. All content queries (`--match`, `--regexp`,
+`-e`) combine with OR. `--match-relation` is single-valued (if repeated, the
+last value wins; use `callee,caller`, `all`, or bare `--match-relation` for
+both directions) and overrides YAML `match_relation`. See
 [config precedence](configuration.md#select-files-and-settings) and
 [content filters](content_filter.md).
 
@@ -43,6 +47,7 @@ Run the following examples from the project root.
 ```sh
 tskel examples/styles --include='*.py'
 tskel examples --match="/service/i"
+tskel examples/match_relation/python --match="OrderService" --match-relation=callee
 tskel examples/styles/repo.py --format=mermaid
 tskel examples --segment=1
 tskel examples --segment=file
@@ -52,9 +57,9 @@ See [output formats](../reports/output_formats.md) for file names, streams,
 and [segmented output](../reports/output_segment.md) for depth and file-mode
 examples. See [configuration workflows](workflows.md) for more examples.
 
-Place bare `--output`, `--segment`, `--comment`, or `--gitignore` after
-the paths, or put `--` before the paths (for example, `tskel -o -- src/`).
-The same rule applies to short aliases.
+Place bare `--output`, `--segment`, `--comment`, `--gitignore`, or
+`--match-relation` after the paths, or put `--` before the paths (for example,
+`tskel -o -- src/`). The same rule applies to short aliases.
 
 Existing scripts can still use `--file`, `--json_level`, `--json-level`,
 `--public_only`, `--comment_scope`, `--glob`, `--filter`, `--regexp`, and `-e`.

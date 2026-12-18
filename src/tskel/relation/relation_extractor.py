@@ -35,6 +35,31 @@ class RelationExtractor:
             key=lambda fact: fact.start_byte,
         )
 
+    def extract_inheritance(self, root: Node, source: bytes) -> list[RelationFact]:
+        """Collect raw class base/interface inheritance facts without altering extract()."""
+        if root.has_error:
+            return []
+        facts: list[RelationFact] = []
+        pending = [(root, "")]
+        while pending:
+            node, owner = pending.pop()
+            if node.type in self._handler.comment_node_types:
+                continue
+            next_owner = owner
+            if self._handler.is_class_node(node):
+                name = self._handler.extract_name(node, source)
+                if name:
+                    next_owner = f"{owner}.{name}" if owner else name
+                    scope = owner or "<module>"
+                    bases, interfaces = self._handler.get_inheritance_types(node, source)
+                    for raw_base in (*bases, *interfaces):
+                        facts.append(RelationFact(
+                            "inheritance", raw_base, node.start_point.row + 1, node.start_byte,
+                            scope, target_is_type=True, source_expression=raw_base,
+                        ))
+            pending.extend((child, next_owner) for child in reversed(node.named_children))
+        return facts
+
     def _visit(self, node: Node, source: bytes, owner: str, scope: str, facts: list[RelationFact]) -> None:
         """Append facts while establishing class and function scope boundaries."""
         if node.type in self._handler.comment_node_types:

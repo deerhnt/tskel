@@ -35,7 +35,8 @@ to configured lists. Patterns match `/`‑separated paths relative to each input
 | --- | --- |
 | `--include=PATTERN` | Case-sensitive wildcard inclusion (`fnmatchcase`). Quote patterns. **`*` matches `/`** (`*.py` matches root and nested files; `**/*.py` requires a `/` and misses root files). |
 | `--exclude=REGEX` | Python regex exclusion (`re.search`). |
-| `--match=TEXT` | Keep files with matching class, method, global function, or comment content. Plain text ignores case; `/REGEX/[i]` enables regex mode. |
+| `--match=TEXT` | Keep whole files whose class, method, global function, or comment/docstring text matches (ignores filenames and string literals). Plain text ignores case; `/REGEX/[i]` enables regex mode. Repeatable with OR semantics (e.g. multiple `--match` flags or `/ClassA\|ClassB/`). |
+| `--match-relation[=MODE]` | Expand `--match` seed files by 1-hop class relations (`callee`, `caller`, `all`, or `callee,caller`; bare defaults to `all`) across `create_instance`, `call_instance`, `call_static`, `references`, and `inheritance`. Single-valued (last flag wins; overrides YAML `match_relation`), no-op without `--match`, stays within path-selected files, and keeps inline relation lines off unless `relation.enable: true`. Place bare `--match-relation` after positional paths or before `--`. |
 | `--regexp=REGEX`, `-e REGEX` | Explicit content regex; repeatable with OR semantics. YAML equivalent: `regexps`. |
 | `--gitignore=0` | Include gitignored paths during directory traversal (default `1`). Explicit file paths already bypass `.gitignore`. |
 | `--lang=EXT` | Force one language by extension (`py`, `js`, `ts`, `tsx`, `php`, ...); otherwise inferred from file suffixes. |
@@ -75,6 +76,12 @@ tskel examples/styles/repo.py
 
 # Outline root and nested Python files, excluding tests and doc comments.
 tskel examples --include='*.py' --exclude='(^|/)test_[^/]+\.py$' --comment=0
+
+# Focus on specific classes (repeat --match for OR, or use /regex/) and expand 1-hop dependencies/callers.
+tskel examples/match_relation/python --match="OrderService" --match="AuditLogger"
+tskel examples/match_relation/python --match="OrderService" --match-relation=callee --comment=0
+tskel examples/match_relation/python --match="OrderService" --match-relation=caller --comment=0
+tskel examples/match_relation/python --match="OrderService" --match-relation --format=mermaid
 
 # Generate a Mermaid class diagram of public class members.
 tskel examples/styles/repo.py --format=mermaid --public-only

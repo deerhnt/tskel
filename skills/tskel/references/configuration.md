@@ -56,6 +56,7 @@ integers (`true`, `false`, `null`, `0`–`5`), never quoted strings for booleans
 | `excludes` | `--exclude` (appends) | `[]` | List of non-empty Python regex exclusion strings (`re.search`). |
 | `filters` | `--match` (appends) | `[]` | Plain or `/REGEX/[i]` OR alternatives over class, method, global function, and comment/docstring text. |
 | `regexps` | `--regexp`, `-e` (append) | `[]` | Complete Python regex OR alternatives over the same content targets. |
+| `match_relation` | `--match-relation[=MODE]` | omitted | Expand `--match`/`filters`/`regexps` seeds by 1-hop class relations: string (`"callee"`, `"caller"`, `"all"`, `"callee,caller"`) or string list (`[callee, caller]`). CLI overrides YAML; bare `--match-relation` defaults to `all`. |
 | `disable_gitignore` | `--gitignore[=BOOL]` (inverted) | `false` | `true` (or `--gitignore=0`) disables root and nested `.gitignore` filtering during traversal. |
 | `disable_excludes_default` | — | `false` | `true` disables built-in exclusions while keeping configured `excludes`. |
 | `comment` | `--comment`, `--comment-scope` | `{enable: true, scope: [all]}` | Documentation comment extraction; see [Source inspection](source-inspection.md#documentation-comments-and-built-in-tags). |
@@ -85,6 +86,20 @@ leading `./`). Explicit file inputs match against their basename and bypass
 - **Gitignore:** Root and nested `.gitignore` rules still apply during directory
   traversal even when `globs` match; keep `.gitignore` enabled
   unless ignored files are specifically requested.
+- **Content filters & `--match-relation`:**
+  - `filters`/`regexps` (`--match`, `--regexp`, `-e`) run **after** path
+    selection and retain whole files using OR semantics. They search class,
+    method, global function names, and comments/docstrings (not filenames,
+    ordinary strings, or method signatures). Repeat `--match` or use
+    `/ClassA|ClassB/` to target multiple classes.
+  - `match_relation` (`--match-relation[=MODE]`) expands matched seed files by
+    1 hop across resolved `create_instance`, `call_instance`, `call_static`,
+    `references`, and `inheritance` edges within the already path-selected
+    files (Python and JS/TS). Unused imports and 2-hop dependencies are
+    excluded; without content filters it is a no-op.
+  - Unlike `--match`, CLI `--match-relation` is single-valued (last flag wins)
+    and overrides YAML `match_relation`. Place bare `--match-relation` after
+    positional paths or insert `--` before paths (`tskel --match="Foo" --match-relation -- src/`).
 
 ## File output and segmentation rules
 

@@ -72,6 +72,23 @@ class RelationResolver:
                         ))
         return self.resolve(list(facts.items()))
 
+    def resolve_match_relations(
+        self, files: list[tuple[ExtractionResult, str]],
+    ) -> dict[str, list[DisplayRelation]]:
+        """Resolve relation facts plus normalized inheritance facts for match-relation expansion."""
+        facts: list[tuple[str, list[RelationFact]]] = []
+        for result, raw_path in files:
+            path = raw_path.replace(os.sep, "/")
+            combined = list(result.relation_facts)
+            for fact in result.inheritance_facts:
+                for base in self._base_names(fact.target):
+                    combined.append(RelationFact(
+                        "inheritance", base, fact.line, fact.start_byte,
+                        fact.scope, target_is_type=True, source_expression=fact.source_expression,
+                    ))
+            facts.append((path, combined))
+        return self.resolve(facts)
+
     def _base_names(self, raw_base: str) -> list[str]:
         """Split a source base list without splitting generic type arguments."""
         text = re.sub(r"^(?:extends|implements)\s+", "", raw_base.strip())

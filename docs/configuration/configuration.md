@@ -73,6 +73,7 @@ and lists such as `["src", "tests"]` where a list is required.
 | `excludes` | `--exclude` | `[]` | `excludes: ['generated/']` excludes matching paths. |
 | `filters` | `--match` (appends) | `[]` | Plain or slash-delimited class, method, global function, and comment content queries. |
 | `regexps` | `--regexp`, `-e` (append) | `[]` | Complete Python regex content queries. See [content filters](content_filter.md). |
+| `match_relation` | `--match-relation[=MODE]` | omitted | Expand `--match` results by 1-hop class relations (`callee`, `caller`, or `all`; bare CLI flag defaults to `all`). CLI overrides YAML. |
 | `disable_gitignore` | `--gitignore[=BOOL]` (inverted) | `false` | `true` disables Gitignore filtering; CLI `--gitignore=0` does the same. |
 | `disable_excludes_default` | YAML only | `false` | `true` disables built-in exclusions; configured exclusions still apply. |
 | `find_rules` | YAML only | `[]` | Add named regex searches. See [Find Rules](../source_inspection/find_rules.md#rule-settings) for all rule fields. |
@@ -252,8 +253,21 @@ A single file uses its parent as the matching root.
 YAML `filters` and `regexps`, plus repeatable `--match`, `--regexp`, and `-e`
 values, run after path selection and keep files with matching class, method,
 global function, or comment text. YAML values run first conceptually; CLI values
-are appended, and all values combine with OR. See
-[Content filters](content_filter.md).
+are appended, and all values combine with OR.
+
+Add YAML `match_relation` (or CLI `--match-relation[=MODE]`) alongside content
+filters to also retain 1-hop related class files (`callee`, `caller`, or `all`):
+
+```yaml
+filters:
+  - OrderService
+match_relation: callee # or: caller, all, "callee,caller", or [callee, caller]
+```
+
+`--match-relation` runs within the already path-selected files (so `--include`,
+`--exclude`, and `.gitignore` still apply), overrides YAML `match_relation` when
+passed on the CLI, and does not enable inline relation output unless
+`relation.enable: true` is also set. See [Content filters](content_filter.md).
 
 Documentation comments are enabled by default. `--comment=0` disables
 them; `--comment=1` enables them. Use `--comment-scope=global,class` or

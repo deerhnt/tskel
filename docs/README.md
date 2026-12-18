@@ -13,6 +13,7 @@ Generate your first outline and compare results across languages.
 See what tskel produces and run examples for common tasks.
 
 - [Basic examples](../examples/basic/README.md) — inspect sample source files in several languages.
+- [Match relation examples](../examples/match_relation/README.md) — filter by symbol with `--match` and expand to 1-hop callers, callees, and base classes with `--match-relation`.
 - [Language examples](language_examples.md) — compare source code and generated outlines across languages.
 - [Python extension examples](../examples/extends/README.md) — explore parsing, analysis, generation, and extension hooks.
 - [All examples](../examples/) — browse the full collection of sample files and runnable programs.
@@ -24,7 +25,7 @@ Choose which files to scan and reuse settings for repeatable runs.
 - [Settings reference](configuration/configuration.md)
 - [CLI reference](configuration/cli.md)
 - [Configuration workflows](configuration/workflows.md)
-- [Content filters](configuration/content_filter.md)
+- [Content filters & match relations](configuration/content_filter.md) — filter by symbols/comments with `--match` and expand 1-hop class relations with `--match-relation`.
 
 ## Source inspection
 

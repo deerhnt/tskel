@@ -59,6 +59,8 @@ class ConfigurationLoader:
         filters = validation.require_string_list("filters", values["filters"]) if "filters" in values else []
         regexps = validation.require_string_list("regexps", values["regexps"]) if "regexps" in values else []
         config.content_filters = self._parse_content_filters(filters, regexps)
+        if "match_relation" in values:
+            config.match_relation = validation.require_match_relation(values["match_relation"])
         if "disable_gitignore" in values:
             config.disable_gitignore = validation.require_bool("disable_gitignore", values["disable_gitignore"])
         if "disable_excludes_default" in values:
@@ -126,6 +128,8 @@ class ConfigurationLoader:
             config.globs.extend(validation.require_string_list("globs", overrides.globs))
         if overrides.content_filters:
             config.content_filters += overrides.content_filters
+        if overrides.match_relation is not None:
+            config.match_relation = overrides.match_relation
         if overrides.disable_gitignore is not None:
             config.disable_gitignore = overrides.disable_gitignore
         if overrides.lang is not None:
